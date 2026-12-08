@@ -36,6 +36,13 @@ class WorkflowTests(TestCase):
         self.assertEqual(app.status, Application.Status.UNDER_REVIEW)
         self.assertEqual(app.departmental_reviews.count(), 2)
 
+    def test_invalid_application_step_redirects_to_catalogue(self):
+        self.client.force_login(self.user)
+        for step in ('invalid', '0', '5'):
+            with self.subTest(step=step):
+                response = self.client.get(reverse('approvals:apply'), {'step': step})
+                self.assertRedirects(response, reverse('approvals:catalogue'))
+
     def test_officer_review_recomputes(self):
         app = Application.objects.create(applicant=self.user, industrial_unit=self.unit, approval_type=self.approval, status=Application.Status.UNDER_REVIEW, form_data={'project_description':'x'})
         r1 = DepartmentalReview.objects.create(application=app, department=self.dept_env, status=DepartmentalReview.Status.PENDING)

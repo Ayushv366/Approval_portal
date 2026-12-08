@@ -46,7 +46,15 @@ def my_applications(request):
 @industrialist_required
 def apply(request, approval_type_id=None):
     # Multi-step via ?step=1..4 and session-stored draft application id
-    step = int(request.GET.get('step', '1'))
+    try:
+        step = int(request.GET.get('step', '1'))
+    except ValueError:
+        messages.error(request, 'Invalid application step.')
+        return redirect('approvals:catalogue')
+    if step not in range(1, 5):
+        messages.error(request, 'Invalid application step.')
+        return redirect('approvals:catalogue')
+
     app_id = request.session.get('application_draft_id')
     application = Application.objects.filter(pk=app_id, applicant=request.user).select_related('approval_type', 'industrial_unit').first() if app_id else None
 
