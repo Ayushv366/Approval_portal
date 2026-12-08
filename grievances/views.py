@@ -1,9 +1,10 @@
 from django.contrib import messages
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import admin_required, industrialist_required
 from .forms import GrievanceForm, GrievanceMessageForm
-from .models import Grievance, GrievanceAttachment
+from .models import Grievance, GrievanceAttachment, GrievanceMessage
 
 
 @industrialist_required
@@ -28,7 +29,12 @@ def create(request):
 
 @industrialist_required
 def detail(request, pk):
-    g = get_object_or_404(Grievance.objects.select_related('assigned_department'), pk=pk, submitted_by=request.user)
+    messages_query = GrievanceMessage.objects.select_related('sender__profile')
+    g = get_object_or_404(
+        Grievance.objects.select_related('assigned_department')
+        .prefetch_related(Prefetch('messages', queryset=messages_query)),
+        pk=pk, submitted_by=request.user,
+    )
     form = GrievanceMessageForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         msg = form.save(commit=False)
@@ -51,7 +57,12 @@ def admin_list(request):
 
 @admin_required
 def admin_detail(request, pk):
-    g = get_object_or_404(Grievance.objects.select_related('submitted_by', 'assigned_department'), pk=pk)
+    messages_query = GrievanceMessage.objects.select_related('sender__profile')
+    g = get_object_or_404(
+        Grievance.objects.select_related('submitted_by', 'assigned_department')
+        .prefetch_related(Prefetch('messages', queryset=messages_query)),
+        pk=pk,
+    )
     form = GrievanceMessageForm(request.POST or None)
     if request.method == 'POST':
         if 'message' in request.POST:
