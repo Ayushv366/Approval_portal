@@ -38,15 +38,13 @@
       <div class="ui-card-content">
         <form method="post" class="flex flex-col gap-3">
           {% csrf_token %}
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_scheme_name">Name</label><input id="id_scheme_name" name="name" class="form-control" required></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_issuing_department">Issuing department</label><input id="id_issuing_department" name="issuing_department" class="form-control" required></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_category">Category</label><select id="id_category" name="category" class="form-select">{% for v,l in categories %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_financial_benefits">Financial benefits</label><textarea id="id_financial_benefits" name="financial_benefits" class="form-control" rows="2" required></textarea></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_eligibility_criteria">Eligibility</label><textarea id="id_eligibility_criteria" name="eligibility_criteria" class="form-control" rows="2" required></textarea></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_required_documents">Required documents</label><textarea id="id_required_documents" name="required_documents" class="form-control" rows="2"></textarea></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_target_industry">Target industry</label><input id="id_target_industry" name="target_industry" class="form-control"></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_target_business_size">Business size</label><input id="id_target_business_size" name="target_business_size" class="form-control"></div>
-          <div class="flex flex-col gap-1"><label class="ui-label m-0" for="id_official_link">Official link</label><input id="id_official_link" name="official_link" class="form-control"></div>
+          {% for field in form %}
+          <div class="flex flex-col gap-1">
+            <label class="ui-label m-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="text-xs text-destructive m-0">{{ error }}</p>{% endfor %}
+          </div>
+          {% endfor %}
           <button class="ui-btn ui-btn-primary mt-2" type="submit">Add Scheme</button>
         </form>
       </div>

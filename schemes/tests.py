@@ -100,3 +100,20 @@ class SchemeTests(TestCase):
         })
         self.assertEqual(res.status_code, 302)
         self.assertTrue(GovernmentScheme.objects.filter(name='Solar Rooftop Subsidy').exists())
+
+    def test_admin_scheme_form_rejects_invalid_values(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.post(reverse('schemes:admin_list'), {
+            'name': 'Invalid Scheme',
+            'issuing_department': 'Energy Department',
+            'category': 'not-a-category',
+            'financial_benefits': '30%',
+            'eligibility_criteria': 'All units',
+            'official_link': 'not-a-url',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Select a valid choice')
+        self.assertContains(response, 'Enter a valid URL')
+        self.assertFalse(GovernmentScheme.objects.filter(name='Invalid Scheme').exists())
