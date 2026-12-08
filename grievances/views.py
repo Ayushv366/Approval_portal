@@ -71,4 +71,5 @@ def admin_detail(request, pk):
                 g.save()
                 messages.success(request, 'Grievance status updated.')
                 return redirect('grievances:admin_detail', pk=g.pk)
+            messages.error(request, 'Invalid grievance status.')
     return render(request, 'grievances/admin_detail.html', {'grievance': g, 'form': form, 'statuses': Grievance.Status.choices})
