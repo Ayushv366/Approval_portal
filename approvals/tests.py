@@ -52,3 +52,36 @@ class WorkflowTests(TestCase):
         self.assertEqual(res.status_code, 302)
         app.refresh_from_db()
         self.assertEqual(app.status, Application.Status.APPROVED)
+
+    def test_officer_without_department_sees_no_reviews(self):
+        review_app = Application.objects.create(
+            applicant=self.user, industrial_unit=self.unit,
+            approval_type=self.approval, status=Application.Status.UNDER_REVIEW,
+        )
+        review = DepartmentalReview.objects.create(
+            application=review_app, department=self.dept_fire,
+        )
+        self.officer.profile.department = None
+        self.officer.profile.save()
+        self.client.force_login(self.officer)
+
+        response = self.client.get(reverse('approvals:officer_assigned'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(review, response.context['reviews'])
+
+    def test_officer_without_department_cannot_open_review(self):
+        review_app = Application.objects.create(
+            applicant=self.user, industrial_unit=self.unit,
+            approval_type=self.approval, status=Application.Status.UNDER_REVIEW,
+        )
+        review = DepartmentalReview.objects.create(
+            application=review_app, department=self.dept_fire,
+        )
+        self.officer.profile.department = None
+        self.officer.profile.save()
+        self.client.force_login(self.officer)
+
+        response = self.client.get(reverse('approvals:officer_review', args=[review.pk]))
+
+        self.assertRedirects(response, reverse('approvals:officer_assigned'))

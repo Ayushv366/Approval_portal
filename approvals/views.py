@@ -176,6 +176,8 @@ def officer_assigned(request):
     qs = DepartmentalReview.objects.select_related('application', 'application__approval_type', 'application__applicant', 'application__industrial_unit', 'department')
     if dept:
         qs = qs.filter(department=dept)
+    elif not request.user.is_superuser:
+        qs = qs.none()
     status = request.GET.get('status', '').strip()
     q = request.GET.get('q', '').strip()
     if status:
@@ -190,7 +192,7 @@ def officer_review(request, pk):
     dept = getattr(request.user.profile, 'department', None)
     qs = DepartmentalReview.objects.select_related('application', 'application__approval_type', 'application__industrial_unit', 'application__applicant', 'department')
     review = get_object_or_404(qs, pk=pk)
-    if dept and review.department_id != dept.id and not request.user.is_superuser:
+    if not request.user.is_superuser and (not dept or review.department_id != dept.id):
         messages.error(request, 'You can only review applications assigned to your department.')
         return redirect('approvals:officer_assigned')
 
