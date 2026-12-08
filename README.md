@@ -39,12 +39,35 @@ Password for all: `Demo@12345`
 
 ## Setup
 
+Use Python 3.10 or newer. From the project root:
+
 ```bash
-cd /home/batman/Documents/GitHub/Industrial_Portal
 python -m venv .venv
+```
+
+Activate the environment:
+
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
 source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+```
+
+Install dependencies and create your local environment file:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Before the first run, copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, or `cp .env.example .env` on macOS/Linux). The defaults are for local development; set a unique `DJANGO_SECRET_KEY` and disable debug mode before deployment.
+
+Then initialize the database and start the development server:
+
+```bash
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
@@ -55,8 +78,7 @@ Open `http://127.0.0.1:8000/`.
 ## Tests
 
 ```bash
-source .venv/bin/activate
-python manage.py test accounts approvals
+python manage.py test
 ```
 
 ## Deployment Prep (Phase 5)
