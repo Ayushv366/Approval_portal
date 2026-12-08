@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Approval Catalogue | Industrial Portal{% endblock %}
+{% block topbar_title %}Approval Catalogue{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Approval Catalogue</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Browse available industrial clearances and start a single-window application.</p>
+</div>
+
+<div class="ui-card mb-6">
+  <div class="ui-card-content">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <div class="md:col-span-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Search approvals or departments..."></div>
+      <div class="md:col-span-4">
+        <select name="department" class="form-select">
+          <option value="">All departments</option>
+          {% for d in departments %}<option value="{{ d }}" {% if dept == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-2 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline flex-1">Filter</button>
+        {% if q or dept %}<a href="{% url 'approvals:catalogue' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+  {% for a in approvals %}
+  <div class="ui-card flex flex-col">
+    <div class="ui-card-content flex-1 flex flex-col">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="ui-badge ui-badge-secondary">{{ a.department.name }}</span>
+        <span class="text-xs font-semibold text-foreground tabular-nums">₹{{ a.application_fee }}</span>
+      </div>
+      <h3 class="text-base font-semibold text-foreground mb-2">{{ a.name }}</h3>
+      <p class="text-sm text-muted-foreground mb-4 flex-1">{{ a.description|truncatechars:140 }}</p>
+      <div class="pt-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground tabular-nums mb-4">
+        <span><strong class="text-foreground">Processing:</strong> {{ a.estimated_processing_days }} days</span>
+        <span><strong class="text-foreground">Docs:</strong> {{ a.required_documents|length }}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'approvals:catalogue_detail' a.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Details</a>
+        <a href="{% url 'approvals:apply_for' a.pk %}" class="ui-btn ui-btn-primary ui-btn-sm">Apply</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="md:col-span-2 xl:col-span-3 ui-card">
+    <div class="ui-empty">
+      <div class="ui-empty-icon"><i data-lucide="book-open" class="size-5"></i></div>
+      <h3 class="text-sm font-semibold text-foreground mb-1">No approvals found</h3>
+      <p class="text-xs text-muted-foreground m-0">Try adjusting your search or seeding demo approval types.</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

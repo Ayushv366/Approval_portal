@@ -1,0 +1,69 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ grievance.ticket_number }} | Admin{% endblock %}
+{% block topbar_title %}Grievance Review{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground mono-id m-0">{{ grievance.ticket_number }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ grievance.subject }} &middot; {{ grievance.submitted_by.username }}</p>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <span class="badge-status status-{{ grievance.status }}">{{ grievance.get_status_display }}</span>
+    <a href="{% url 'grievances:admin_list' %}" class="ui-btn ui-btn-outline ui-btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Conversation</h2></div>
+      <div class="ui-card-content flex flex-col gap-4">
+        <div class="p-3.5 rounded-md border border-border bg-muted/40 text-sm">
+          <strong class="text-foreground">Description:</strong> {{ grievance.description }}
+        </div>
+        <div class="flex flex-col gap-3">
+          {% for m in grievance.messages.all %}
+          <div class="p-3 rounded-md border border-border bg-muted/20 flex items-start gap-2.5">
+            {% include "includes/avatar.html" with user=m.sender size="sm" class="mt-0.5" %}
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-foreground">{{ m.sender.get_full_name|default:m.sender.username|default:"System" }} <span class="text-muted-foreground font-normal tabular-nums">&middot; {{ m.created_at|date:"M d, Y H:i" }}</span></div>
+              <div class="text-sm text-foreground mt-1">{{ m.message }}</div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No messages yet.</p>
+          {% endfor %}
+        </div>
+        <form method="post" class="flex flex-col gap-2.5 pt-2 border-t border-border">
+          {% csrf_token %}
+          {{ form.message }}
+          <div><button class="ui-btn ui-btn-primary ui-btn-sm" type="submit">Reply</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Status &amp; Resolution</h2></div>
+      <div class="ui-card-content">
+        <form method="post" class="flex flex-col gap-4">
+          {% csrf_token %}
+          <div class="flex flex-col gap-1.5">
+            <label class="ui-label m-0" for="id_grievance_status">Status</label>
+            <select id="id_grievance_status" name="status" class="form-select">
+              {% for v,l in statuses %}<option value="{{ v }}" {% if grievance.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="ui-label m-0" for="id_resolution_remarks">Resolution remarks</label>
+            <textarea id="id_resolution_remarks" name="resolution_remarks" class="form-control" rows="4">{{ grievance.resolution_remarks }}</textarea>
+          </div>
+          <button class="ui-btn ui-btn-primary w-full" type="submit">Update Ticket</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

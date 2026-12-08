@@ -1,0 +1,79 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ inspection.inspection_number }} | Industrial Portal{% endblock %}
+{% block topbar_title %}Inspection Details{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground mono-id m-0">{{ inspection.inspection_number }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ inspection.industrial_unit.name }} &middot; {{ inspection.get_inspection_type_display }}</p>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <span class="badge-status status-{{ inspection.status }}">{{ inspection.get_status_display }}</span>
+    <a href="{% url 'inspections:list' %}" class="ui-btn ui-btn-outline ui-btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-5 flex flex-col gap-6">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Inspection Details</h2></div>
+      <div class="ui-card-content">
+        <dl class="grid grid-cols-12 gap-y-2.5 gap-x-3 text-sm m-0">
+          <dt class="col-span-5 text-muted-foreground font-medium">Unit</dt><dd class="col-span-7 font-medium m-0">{{ inspection.industrial_unit.name }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Address</dt><dd class="col-span-7 m-0">{{ inspection.industrial_unit.registered_address }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Scheduled</dt><dd class="col-span-7 tabular-nums m-0">{{ inspection.scheduled_date|date:"M d, Y" }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Completed</dt><dd class="col-span-7 tabular-nums m-0">{{ inspection.completed_date|date:"M d, Y"|default:"-" }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Recommendation</dt><dd class="col-span-7 m-0">{{ inspection.get_recommendation_display|default:"-" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Checklist</h2></div>
+      <div class="ui-card-content flex flex-col gap-2.5">
+        {% for c in inspection.checklist %}
+        <div class="flex items-center justify-between gap-2 text-sm {% if not forloop.last %}pb-2.5 border-b border-border{% endif %}">
+          <span>{{ c.item }}</span>
+          <span class="badge-status {% if c.compliant %}status-approved{% else %}status-rejected{% endif %}">{% if c.compliant %}Yes{% else %}No{% endif %}</span>
+        </div>
+        {% empty %}
+        <p class="text-xs text-muted-foreground m-0">No checklist submitted yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Evidence Photos</h2></div>
+      <div class="ui-card-content flex flex-col gap-2">
+        {% for p in inspection.photos.all %}
+          <div><a href="{{ p.image.url }}" target="_blank" rel="noopener" class="text-xs font-medium text-primary hover:underline no-underline">{{ p.image.name|cut:"inspections/" }}</a></div>
+        {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No photos uploaded.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Inspection Report</h2></div>
+      <div class="ui-card-content">
+        <form method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-5">
+          {% csrf_token %}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.completed_date.id_for_label }}">Completed date</label>{{ form.completed_date }}</div>
+            <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.checklist_items.id_for_label }}">Checklist items (one per line, `item | yes/no`)</label>{{ form.checklist_items }}</div>
+            <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.findings.id_for_label }}">Findings</label>{{ form.findings }}{% for e in form.findings.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.remarks.id_for_label }}">Remarks</label>{{ form.remarks }}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.recommendation.id_for_label }}">Recommendation</label>{{ form.recommendation }}{% for e in form.recommendation.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="id_photos">Evidence photos</label><input id="id_photos" type="file" name="photos" multiple class="form-control" accept="image/*"></div>
+          </div>
+          <div><button class="ui-btn ui-btn-primary" type="submit">Save Report</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

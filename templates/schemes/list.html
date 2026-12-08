@@ -1,0 +1,62 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Government Schemes | Industrial Portal{% endblock %}
+{% block topbar_title %}Government Schemes{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Government Schemes</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Discover support programs and incentives. Demo data is clearly labeled.</p>
+</div>
+
+<div class="ui-card mb-6">
+  <div class="ui-card-content">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <div class="md:col-span-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search schemes..."></div>
+      <div class="md:col-span-3">
+        <select name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for v,l in categories %}<option value="{{ v }}" {% if category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-2"><input class="form-control" name="industry" value="{{ industry }}" placeholder="Industry"></div>
+      <div class="md:col-span-2"><input class="form-control" name="size" value="{{ size }}" placeholder="Business size"></div>
+      <div class="md:col-span-1 flex items-center gap-1.5">
+        <button type="submit" class="ui-btn ui-btn-outline w-full">Filter</button>
+      </div>
+      {% if q or category or industry or size %}
+      <div class="md:col-span-12 flex justify-end">
+        <a href="{% url 'schemes:list' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear filters</a>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+  {% for s in schemes %}
+  <div class="ui-card flex flex-col">
+    <div class="ui-card-content flex-1 flex flex-col">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="ui-badge ui-badge-secondary">{{ s.get_category_display }}</span>
+        {% if s.is_demo %}<span class="ui-badge ui-badge-amber">Demo</span>{% endif %}
+      </div>
+      <h3 class="text-base font-semibold text-foreground mb-1">{{ s.name }}</h3>
+      <p class="text-xs text-muted-foreground mb-2">{{ s.issuing_department }}</p>
+      <p class="text-sm text-muted-foreground mb-4 flex-1">{{ s.financial_benefits|truncatechars:120 }}</p>
+      <div class="pt-3 border-t border-border flex items-center justify-between gap-2">
+        <a href="{% url 'schemes:detail' s.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">View Details</a>
+        {% if s.application_deadline %}<span class="text-xs text-muted-foreground tabular-nums">Due {{ s.application_deadline|date:"M d, Y" }}</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="md:col-span-2 xl:col-span-3 ui-card">
+    <div class="ui-empty">
+      <div class="ui-empty-icon"><i data-lucide="landmark" class="size-5"></i></div>
+      <h3 class="text-sm font-semibold text-foreground mb-1">No schemes found</h3>
+      <p class="text-xs text-muted-foreground m-0">Try adjusting your search criteria.</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

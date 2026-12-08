@@ -1,0 +1,60 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Audit Logs | Industrial Portal{% endblock %}
+{% block topbar_title %}Audit Logs{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Audit Logs</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Immutable ledger of system activity and administrative actions.</p>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">System Activity</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  </div>
+  <div class="ui-table-toolbar">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+      <div class="md:col-span-9"><input class="form-control" name="q" value="{{ q }}" placeholder="Search action..."></div>
+      <div class="md:col-span-3 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline flex-1">Search</button>
+        {% if q %}<a href="{% url 'audit:list' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table">
+      <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+      <tbody>
+        {% for log in page_obj %}
+        <tr>
+          <td class="text-muted-foreground text-xs whitespace-nowrap">{{ log.created_at|date:"M d, Y H:i" }}</td>
+          <td>{{ log.actor.get_full_name|default:log.actor.username|default:"System" }}</td>
+          <td class="font-medium">{{ log.action }}</td>
+          <td class="text-xs text-muted-foreground mono-id">{{ log.target_type }} {{ log.target_id }}</td>
+          <td class="text-xs">{{ log.details|truncatechars:120 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="scroll-text" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No audit logs yet</h3>
+              <p class="text-xs text-muted-foreground m-0">System events and administrative changes will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="mt-4 flex items-center gap-2">
+  {% if page_obj.has_previous %}<a class="ui-btn ui-btn-outline ui-btn-sm" href="?q={{ q }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+  <span class="text-xs text-muted-foreground tabular-nums px-2">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="ui-btn ui-btn-outline ui-btn-sm" href="?q={{ q }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

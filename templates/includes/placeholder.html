@@ -1,0 +1,18 @@
+{% extends base_template|default:"base_dashboard.html" %}
+{% block title %}{{ page_title }} | Industrial Portal{% endblock %}
+{% block topbar_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-6 pb-4 border-b border-border">
+  <h1 class="text-xl font-bold tracking-tight text-foreground m-0">{{ page_title }}</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">{{ page_subtitle|default:"Module view" }}</p>
+</div>
+<div class="ui-card">
+  <div class="ui-empty">
+    <div class="ui-empty-icon"><i data-lucide="{{ page_icon|default:'construction' }}" class="size-5"></i></div>
+    <h3 class="text-base font-semibold text-foreground mb-1">{{ page_title }}</h3>
+    <p class="text-sm text-muted-foreground max-w-md mb-4">{{ page_message|default:"This section is ready for further expansion." }}</p>
+    <a href="{% url 'accounts:dashboard_redirect' %}" class="ui-btn ui-btn-primary ui-btn-sm">Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

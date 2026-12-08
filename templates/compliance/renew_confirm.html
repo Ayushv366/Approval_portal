@@ -1,0 +1,17 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Renew Compliance | Industrial Portal{% endblock %}
+{% block topbar_title %}Renew Compliance{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto py-8">
+  <div class="ui-card p-6">
+    <h1 class="font-display text-lg font-bold text-foreground mb-2">Mark compliance as renewed?</h1>
+    <p class="text-sm text-muted-foreground mb-5">{{ record.compliance_rule.title }} for <strong class="text-foreground">{{ record.industrial_unit.name }}</strong></p>
+    <form method="post" class="flex items-center gap-2">
+      {% csrf_token %}
+      <button class="ui-btn ui-btn-primary" type="submit">Confirm Renewal</button>
+      <a href="{% url 'compliance:my_compliance' %}" class="ui-btn ui-btn-outline">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

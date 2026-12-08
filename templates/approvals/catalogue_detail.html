@@ -1,0 +1,53 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ approval.name }} | Industrial Portal{% endblock %}
+{% block topbar_title %}Approval Details{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">{{ approval.name }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ approval.department.name }}</p>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <a href="{% url 'approvals:catalogue' %}" class="ui-btn ui-btn-outline">Back</a>
+    <a href="{% url 'approvals:apply_for' approval.pk %}" class="ui-btn ui-btn-primary">Apply Now</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-8 flex flex-col gap-6">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Description</h2></div>
+      <div class="ui-card-content"><p class="text-sm text-foreground m-0 leading-relaxed">{{ approval.description }}</p></div>
+    </div>
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Eligibility Criteria</h2></div>
+      <div class="ui-card-content"><p class="text-sm text-foreground m-0 leading-relaxed">{{ approval.eligibility_criteria|default:"See department guidelines." }}</p></div>
+    </div>
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Required Documents</h2></div>
+      <div class="ui-card-content">
+        {% if approval.required_documents %}
+          <ul class="list-disc pl-5 m-0 flex flex-col gap-1.5 text-sm">{% for d in approval.required_documents %}<li>{{ d }}</li>{% endfor %}</ul>
+        {% else %}
+          <p class="text-xs text-muted-foreground m-0">No specific document list configured.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-4">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Summary</h2></div>
+      <div class="ui-card-content flex flex-col gap-3 text-sm">
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Department</span><span class="font-medium text-right">{{ approval.department.name }}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Processing time</span><span class="font-medium tabular-nums">{{ approval.estimated_processing_days }} days</span></div>
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Application fee</span><span class="font-medium tabular-nums">₹{{ approval.application_fee }}</span></div>
+        <div class="pt-3 border-t border-border">
+          <div class="text-muted-foreground text-xs mb-1">Workflow departments</div>
+          <div class="font-medium">{% for d in approval.workflow_departments.all %}{{ d.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ approval.department.name }}{% endfor %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

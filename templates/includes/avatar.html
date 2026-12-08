@@ -1,0 +1,21 @@
+<span data-slot="avatar" data-size="{{ size|default:'default' }}" {% if title %}title="{{ title }}"{% endif %} class="{{ class|default:'' }}">
+  {% if src %}
+    <img data-slot="avatar-image" src="{{ src }}" alt="{{ alt|default:label|default:'User avatar' }}" class="hidden">
+  {% endif %}
+  <span data-slot="avatar-fallback">
+    {% if initials %}
+      {{ initials }}
+    {% elif user %}
+      {{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+    {% elif label %}
+      {{ label|slice:":2"|upper }}
+    {% else %}
+      U
+    {% endif %}
+  </span>
+  {% if badge_class or badge_icon %}
+    <span data-slot="avatar-badge" class="{{ badge_class|default:'' }}">
+      {% if badge_icon %}<i data-lucide="{{ badge_icon }}"></i>{% endif %}
+    </span>
+  {% endif %}
+</span>

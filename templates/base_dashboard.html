@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<div data-slot="sidebar-wrapper">
+  <div class="ui-sidebar-overlay" data-sidebar-overlay></div>
+
+  <aside data-slot="sidebar" data-side="left" data-variant="inset" data-collapsible="icon" data-state="expanded" data-mobile-open="false" aria-label="Primary navigation">
+    <div data-slot="sidebar-container">
+      <!-- SidebarHeader (Workspace Switcher) -->
+      <div data-slot="sidebar-header">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <div class="ui-dropdown w-full" data-dropdown>
+              <button type="button" data-dropdown-trigger data-slot="sidebar-menu-button" aria-expanded="false" class="h-10 px-2 rounded-lg">
+                <div class="size-7 rounded-lg bg-sidebar-primary text-sidebar-primary-foreground font-display font-bold text-xs grid place-items-center shrink-0 shadow-xs">IP</div>
+                <div class="sidebar-hide-collapsed flex flex-col flex-1 text-left leading-tight min-w-0">
+                  <span class="font-display font-semibold text-sm truncate text-sidebar-foreground">Industrial Portal</span>
+                  <span class="text-[11px] text-sidebar-foreground/65 truncate">{{ request.user.get_role_display }}</span>
+                </div>
+                <i data-lucide="chevrons-up-down" class="sidebar-hide-collapsed size-3.5 ml-auto text-sidebar-foreground/55 shrink-0"></i>
+              </button>
+              <div class="ui-dropdown-menu is-left" data-dropdown-menu role="menu">
+                <div class="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Workspaces</div>
+                <a href="{% url 'accounts:dashboard_redirect' %}" class="ui-dropdown-item" role="menuitem">
+                  <i data-lucide="layout-dashboard"></i>
+                  <span class="flex-1 truncate">{{ request.user.get_role_display }}</span>
+                  <i data-lucide="check" class="size-3.5 text-foreground"></i>
+                </a>
+                <a href="{% url 'accounts:home' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="globe"></i> Public Portal</a>
+                <a href="{% url 'schemes:public_list' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="landmark"></i> Public Schemes</a>
+                <div class="my-1 border-t border-border"></div>
+                <button type="button" data-dialog-open="portal-command-dialog" class="ui-dropdown-item" role="menuitem">
+                  <i data-lucide="search"></i>
+                  <span class="flex-1">Quick Jump</span>
+                  <kbd class="font-mono text-[10px] text-muted-foreground">Ctrl K</kbd>
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- SidebarContent -->
+      <div data-slot="sidebar-content">
+        {% block sidebar_nav %}{% include "includes/sidebar_nav.html" %}{% endblock %}
+      </div>
+
+      <!-- SidebarFooter -->
+      <div data-slot="sidebar-footer">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <div class="ui-dropdown w-full" data-dropdown>
+              <button type="button" data-dropdown-trigger data-slot="sidebar-menu-button" aria-expanded="false" class="h-11 px-2 rounded-lg">
+                {% include "includes/avatar.html" with user=request.user badge_class="bg-emerald-600" %}
+                <div class="sidebar-hide-collapsed flex flex-col flex-1 text-left leading-tight min-w-0">
+                  <span class="text-xs font-semibold text-sidebar-foreground truncate">{{ request.user.get_full_name|default:request.user.username }}</span>
+                  <span class="text-[11px] text-sidebar-foreground/65 truncate">{{ request.user.email|default:request.user.get_role_display }}</span>
+                </div>
+                <i data-lucide="chevrons-up-down" class="sidebar-hide-collapsed size-4 ml-auto text-sidebar-foreground/60 shrink-0"></i>
+              </button>
+              <div class="ui-dropdown-menu is-up" data-dropdown-menu role="menu">
+                <div class="px-2 py-1.5 border-b border-border mb-1">
+                  <div class="text-xs font-semibold text-foreground truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+                  <div class="text-[11px] text-muted-foreground truncate">{{ request.user.email|default:request.user.username }}</div>
+                </div>
+                <a href="{% url 'accounts:profile' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="user-cog"></i> Profile &amp; Settings</a>
+                <a href="{% url 'notifications:list' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="bell"></i> Notifications</a>
+                <a href="{% url 'accounts:home' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="globe"></i> Public Portal</a>
+                <div class="my-1 border-t border-border"></div>
+                <button type="button" data-dialog-open="signout-dialog" class="ui-dropdown-item text-destructive" role="menuitem"><i data-lucide="log-out" class="text-destructive"></i> Sign out</button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- SidebarRail -->
+      <button type="button" data-slot="sidebar-rail" aria-label="Toggle Sidebar" title="Toggle Sidebar (Ctrl+B)"></button>
+    </div>
+  </aside>
+
+  <!-- SidebarInset -->
+  <div data-slot="sidebar-inset">
+    <header class="sticky top-0 z-30 h-14 bg-card/90 backdrop-blur border-b border-border px-4 lg:px-6 flex items-center justify-between gap-3 rounded-t-2xl">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" data-slot="sidebar-trigger" class="ui-btn ui-btn-ghost ui-btn-icon-sm shrink-0" aria-label="Toggle Sidebar" title="Toggle Sidebar (Ctrl+B)">
+          <i data-lucide="panel-left" class="rtl:rotate-180"></i>
+        </button>
+        <div class="h-4 w-px bg-border hidden sm:block"></div>
+        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm min-w-0">
+          <a href="{% url 'accounts:dashboard_redirect' %}" class="text-muted-foreground hover:text-foreground no-underline hidden sm:inline">Portal</a>
+          <i data-lucide="chevron-right" class="size-3.5 text-muted-foreground hidden sm:inline shrink-0"></i>
+          <span class="font-medium text-foreground truncate">{% block topbar_title %}Dashboard{% endblock %}</span>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" data-dialog-open="portal-command-dialog" class="hidden md:inline-flex items-center justify-between gap-4 h-8 px-3 rounded-lg border border-input bg-muted/40 text-xs text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+          <span class="flex items-center gap-2"><i data-lucide="search" class="size-3.5"></i> Quick jump...</span>
+          <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-background border border-border text-muted-foreground">Ctrl K</kbd>
+        </button>
+
+        <button type="button" data-theme-toggle class="ui-btn ui-btn-outline ui-btn-icon-sm" aria-label="Toggle color theme" title="Toggle theme">
+          <i data-lucide="moon" data-theme-icon="moon"></i>
+          <i data-lucide="sun" data-theme-icon="sun" class="hidden"></i>
+        </button>
+
+        <a href="{% url 'notifications:list' %}" class="ui-btn ui-btn-outline ui-btn-icon-sm relative" aria-label="Notifications">
+          <i data-lucide="bell"></i>
+          {% if unread_notification_count %}
+          <span class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold grid place-items-center leading-none">{{ unread_notification_count }}</span>
+          {% endif %}
+        </a>
+
+        <div class="h-4 w-px bg-border hidden sm:block mx-0.5"></div>
+
+        <div class="ui-dropdown" data-dropdown>
+          <button type="button" data-dropdown-trigger aria-expanded="false" aria-label="Account menu" class="rounded-full p-0 border-0 bg-transparent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {% include "includes/avatar.html" with user=request.user badge_class="bg-emerald-600" %}
+          </button>
+          <div class="ui-dropdown-menu" data-dropdown-menu role="menu">
+            <div class="px-2 py-1.5 border-b border-border mb-1">
+              <div class="text-xs font-semibold text-foreground truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+              <div class="text-[11px] text-muted-foreground truncate">{{ request.user.get_role_display }}</div>
+            </div>
+            <a href="{% url 'accounts:profile' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="user-cog"></i> Profile &amp; Settings</a>
+            <a href="{% url 'notifications:list' %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="bell"></i> Notifications</a>
+            <div class="my-1 border-t border-border"></div>
+            <button type="button" data-dialog-open="signout-dialog" class="ui-dropdown-item text-destructive" role="menuitem"><i data-lucide="log-out" class="text-destructive"></i> Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Command Palette Dialog -->
+<div id="portal-command-dialog" class="ui-dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmd-dialog-title">
+  <div class="ui-dialog-panel max-w-lg">
+    <div class="flex items-center gap-2.5 px-3.5 py-2.5 border-b border-border">
+      <i data-lucide="search" class="size-4 text-muted-foreground shrink-0"></i>
+      <input id="portal-command-input" data-dialog-autofocus type="text" placeholder="Jump to a section or action..." class="flex-1 bg-transparent border-0 text-sm text-foreground focus:outline-none">
+      <button type="button" data-dialog-close class="ui-btn ui-btn-ghost ui-btn-icon-sm" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="p-2 max-h-80 overflow-y-auto">
+      <div id="cmd-dialog-title" class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Navigation</div>
+      <div class="flex flex-col gap-0.5 mb-2">
+        {% include "includes/sidebar_nav.html" %}
+      </div>
+      <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-t border-border pt-2">Actions</div>
+      <button type="button" data-theme-toggle data-cmd-item data-slot="sidebar-menu-button">
+        <i data-lucide="sun-moon"></i><span>Toggle Light / Dark Theme</span>
+      </button>
+      <button type="button" onclick="window.PortalSidebar?.toggle()" data-cmd-item data-slot="sidebar-menu-button">
+        <i data-lucide="panel-left"></i><span>Toggle Sidebar (Ctrl+B)</span>
+      </button>
+      <div id="portal-command-empty" class="hidden py-6 text-center text-xs text-muted-foreground">No matching pages found.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick-View Slide-Over Sheet -->
+<div id="portal-quick-sheet" class="ui-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="quick-sheet-title">
+  <div class="ui-sheet-panel">
+    <div class="flex items-start justify-between gap-3 p-5 border-b border-border">
+      <div class="min-w-0">
+        <h2 id="quick-sheet-title" data-sheet-title-target class="font-display text-base font-semibold text-foreground m-0 truncate">Details</h2>
+        <p data-sheet-subtitle-target class="text-xs text-muted-foreground mt-0.5 mb-0 truncate"></p>
+      </div>
+      <button type="button" data-sheet-close class="ui-btn ui-btn-ghost ui-btn-icon-sm shrink-0" aria-label="Close panel">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div data-sheet-body-target class="flex-1 overflow-y-auto p-5"></div>
+    <div class="p-4 border-t border-border flex items-center justify-end gap-2 bg-muted/30">
+      <button type="button" data-sheet-close class="ui-btn ui-btn-outline ui-btn-sm">Close</button>
+      <a href="#" data-sheet-link-target class="ui-btn ui-btn-primary ui-btn-sm hidden">Open Full Page</a>
+    </div>
+  </div>
+</div>
+
+<!-- Sign Out AlertDialog -->
+<div id="signout-dialog" class="ui-dialog-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="signout-dialog-title">
+  <div class="ui-dialog-panel p-6">
+    <div class="flex flex-col gap-2 mb-5">
+      <h2 id="signout-dialog-title" class="font-display text-base font-semibold text-foreground m-0">Sign out of Industrial Portal?</h2>
+      <p class="text-sm text-muted-foreground m-0">Your current session will end and you will be returned to the sign-in screen.</p>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" data-dialog-close class="ui-btn ui-btn-outline">Cancel</button>
+      <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+        {% csrf_token %}
+        <button type="submit" class="ui-btn ui-btn-destructive">Sign out</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

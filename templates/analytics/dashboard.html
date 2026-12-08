@@ -1,0 +1,153 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Analytics | Industrial Portal{% endblock %}
+{% block topbar_title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Analytics</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Platform performance, approval throughput, and departmental workload insights.</p>
+</div>
+
+<div class="ui-kpi-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border mb-6">
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Registered Businesses</span><i data-lucide="factory" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_businesses }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Total Applications</span><i data-lucide="files" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_apps }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Approval Rate</span><i data-lucide="trending-up" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ approval_rate }}%</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Overdue Compliance</span><i data-lucide="alert-triangle" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ overdue }}</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden h-full">
+      <div class="ui-card-header"><h2 class="ui-card-title">Applications Over Time</h2></div>
+      <div class="ui-card-content"><div class="h-64"><canvas id="monthChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden h-full">
+      <div class="ui-card-header"><h2 class="ui-card-title">Status Breakdown</h2></div>
+      <div class="ui-card-content flex items-center justify-center"><div class="h-64 w-full max-w-xs"><canvas id="statusChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="lg:col-span-12">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Department Workload</h2></div>
+      <div class="ui-card-content"><div class="h-60"><canvas id="deptChart"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+{{ month_labels|json_script:"month-labels" }}
+{{ month_values|json_script:"month-values" }}
+{{ dept_labels|json_script:"dept-labels" }}
+{{ dept_values|json_script:"dept-values" }}
+{{ status_labels|json_script:"status-labels" }}
+{{ status_values|json_script:"status-values" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const mL = JSON.parse(document.getElementById('month-labels').textContent);
+  const mV = JSON.parse(document.getElementById('month-values').textContent);
+  const dL = JSON.parse(document.getElementById('dept-labels').textContent);
+  const dV = JSON.parse(document.getElementById('dept-values').textContent);
+  const sL = JSON.parse(document.getElementById('status-labels').textContent);
+  const sV = JSON.parse(document.getElementById('status-values').textContent);
+
+  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  let charts = [];
+
+  function renderCharts() {
+    charts.forEach(c => c.destroy());
+    charts = [];
+    const dark = document.documentElement.classList.contains('dark');
+    const tickColor = dark ? '#a1a1aa' : '#71717a';
+    const gridColor = dark ? '#27272a' : '#e4e4e7';
+    const primaryLine = dark ? '#f4f4f5' : '#18181b';
+    const primaryFill = dark ? 'rgba(244, 244, 245, 0.1)' : 'rgba(24, 24, 27, 0.06)';
+    const cardBg = dark ? '#121215' : '#ffffff';
+
+    Chart.defaults.color = tickColor;
+
+    charts.push(new Chart(document.getElementById('monthChart'), {
+      type: 'line',
+      data: {
+        labels: mL,
+        datasets: [{
+          label: 'Applications',
+          data: mV,
+          borderColor: primaryLine,
+          backgroundColor: primaryFill,
+          borderWidth: 2,
+          pointRadius: 3,
+          fill: true,
+          tension: 0.25
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }
+        }
+      }
+    }));
+
+    charts.push(new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: sL,
+        datasets: [{
+          data: sV,
+          backgroundColor: ['#047857', '#d97706', '#dc2626', '#0f766e', '#64748b'],
+          borderWidth: 2,
+          borderColor: cardBg
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '64%',
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } } }
+      }
+    }));
+
+    charts.push(new Chart(document.getElementById('deptChart'), {
+      type: 'bar',
+      data: {
+        labels: dL,
+        datasets: [{
+          label: 'Reviews',
+          data: dV,
+          backgroundColor: primaryLine,
+          borderRadius: 6,
+          maxBarThickness: 42
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridColor } }
+        }
+      }
+    }));
+  }
+
+  renderCharts();
+  window.addEventListener('ip:theme-changed', renderCharts);
+</script>
+{% endblock %}

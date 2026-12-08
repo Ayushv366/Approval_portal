@@ -1,0 +1,87 @@
+{% extends "base_dashboard.html" %}
+{% block title %}My Industrial Units | Industrial Portal{% endblock %}
+{% block topbar_title %}My Industrial Units{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">My Industrial Units</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Register and manage your industrial units for approval applications.</p>
+  </div>
+  <a href="{% url 'industries:create' %}" class="ui-btn ui-btn-primary shrink-0"><i data-lucide="plus"></i> Register Unit</a>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">Registered Units</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">{{ units|length }} unit{{ units|length|pluralize }}</span>
+  </div>
+  <div class="ui-table-toolbar">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+      <div class="md:col-span-9"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by unit name..."></div>
+      <div class="md:col-span-3 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline flex-1">Search</button>
+        {% if q %}<a href="{% url 'industries:list' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th data-sort="text">Name</th>
+          <th data-sort="text">Category</th>
+          <th data-sort="text">Location</th>
+          <th data-sort="num">Employees</th>
+          <th data-sort="text">Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for unit in units %}
+        <tr>
+          <td class="font-medium"><a href="{% url 'industries:detail' unit.pk %}" class="text-primary hover:underline no-underline">{{ unit.name }}</a></td>
+          <td>{{ unit.industry_category }}</td>
+          <td>{{ unit.district }}, {{ unit.state }}</td>
+          <td class="tabular-nums">{{ unit.number_of_employees }}</td>
+          <td><span class="badge-status status-{{ unit.status }}">{{ unit.get_status_display }}</span></td>
+          <td class="text-right">
+            <div class="ui-dropdown" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="ui-btn ui-btn-ghost ui-btn-icon-sm" aria-label="Unit actions">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+              <div class="ui-dropdown-menu" data-dropdown-menu role="menu">
+                <button type="button"
+                        role="menuitem"
+                        class="ui-dropdown-item"
+                        data-sheet-open="portal-quick-sheet"
+                        data-sheet-title="{{ unit.name|escape }}"
+                        data-sheet-subtitle="{{ unit.industry_category|escape }} &middot; {{ unit.district|escape }}, {{ unit.state|escape }}"
+                        data-sheet-url="{% url 'industries:detail' unit.pk %}"
+                        data-sheet-url-label="Open Unit Profile"
+                        data-sheet-fields='[["Business Type","{{ unit.business_type|escapejs }}"],["Category","{{ unit.industry_category|escapejs }}"],["Location","{{ unit.district|escapejs }}, {{ unit.state|escapejs }}"],["Investment","₹{{ unit.investment_amount|escapejs }}"],["Employees","{{ unit.number_of_employees|escapejs }}"],["GSTIN","{{ unit.gstin|default:"-"|escapejs }}"],["Status","{{ unit.get_status_display|escapejs }}"]]'>
+                  <i data-lucide="panel-right-open"></i> Quick View
+                </button>
+                <a href="{% url 'industries:detail' unit.pk %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="eye"></i> View Details</a>
+                <a href="{% url 'industries:edit' unit.pk %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="pencil"></i> Edit Unit</a>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="factory" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No industrial units registered</h3>
+              <p class="text-xs text-muted-foreground max-w-xs mb-4">Register your first industrial unit to start applying for approvals.</p>
+              <a href="{% url 'industries:create' %}" class="ui-btn ui-btn-primary ui-btn-sm">Register Unit</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

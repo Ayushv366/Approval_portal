@@ -1,0 +1,44 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ title }} | Industrial Portal{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">{{ title }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Provide accurate industrial unit details for approval applications.</p>
+  </div>
+  <a href="{% url 'industries:list' %}" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">Back to Units</a>
+</div>
+
+<div class="ui-card">
+  <div class="ui-card-content">
+    <form method="post" novalidate class="flex flex-col gap-5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="ui-alert ui-alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-6 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.name.id_for_label }}">Unit name</label>{{ form.name }}{% for e in form.name.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="md:col-span-3 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.business_type.id_for_label }}">Business type</label>{{ form.business_type }}{% for e in form.business_type.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="md:col-span-3 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.industry_category.id_for_label }}">Industry category</label>{{ form.industry_category }}{% for e in form.industry_category.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="md:col-span-12 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.registered_address.id_for_label }}">Registered address</label>{{ form.registered_address }}{% for e in form.registered_address.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.state.id_for_label }}">State</label>{{ form.state }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.district.id_for_label }}">District</label>{{ form.district }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.pincode.id_for_label }}">Pincode</label>{{ form.pincode }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.investment_amount.id_for_label }}">Investment amount (₹)</label>{{ form.investment_amount }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.number_of_employees.id_for_label }}">Number of employees</label>{{ form.number_of_employees }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.established_date.id_for_label }}">Established date</label>{{ form.established_date }}</div>
+        <div class="md:col-span-12 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.land_details.id_for_label }}">Land details</label>{{ form.land_details }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.contact_person.id_for_label }}">Contact person</label>{{ form.contact_person }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.contact_phone.id_for_label }}">Contact phone</label>{{ form.contact_phone }}</div>
+        <div class="md:col-span-4 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.contact_email.id_for_label }}">Contact email</label>{{ form.contact_email }}</div>
+        <div class="md:col-span-6 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.gstin.id_for_label }}">GSTIN (optional)</label>{{ form.gstin }}</div>
+        <div class="md:col-span-6 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.pan.id_for_label }}">PAN (optional)</label>{{ form.pan }}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-primary">Save Unit</button>
+        <a href="{% url 'industries:list' %}" class="ui-btn ui-btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

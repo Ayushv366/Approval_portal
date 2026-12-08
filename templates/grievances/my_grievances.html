@@ -1,0 +1,43 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Grievances | Industrial Portal{% endblock %}
+{% block topbar_title %}Grievances{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Grievances</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Submit and track grievances related to applications and services.</p>
+  </div>
+  <a href="{% url 'grievances:create' %}" class="ui-btn ui-btn-primary shrink-0"><i data-lucide="plus"></i> Submit Grievance</a>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-table-wrap">
+    <table class="ui-table" data-sortable-table>
+      <thead><tr><th data-sort="text">Ticket</th><th data-sort="text">Subject</th><th data-sort="text">Department</th><th data-sort="text">Priority</th><th data-sort="text">Status</th><th class="text-right">Action</th></tr></thead>
+      <tbody>
+        {% for g in grievances %}
+        <tr>
+          <td class="font-medium mono-id">{{ g.ticket_number }}</td>
+          <td>{{ g.subject }}</td>
+          <td>{{ g.assigned_department.name|default:"-" }}</td>
+          <td>{{ g.get_priority_display }}</td>
+          <td><span class="badge-status status-{{ g.status }}">{{ g.get_status_display }}</span></td>
+          <td class="text-right"><a href="{% url 'grievances:detail' g.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">View</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="message-square-warning" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No grievances</h3>
+              <p class="text-xs text-muted-foreground m-0">You haven't submitted any grievances.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

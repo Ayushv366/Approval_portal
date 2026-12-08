@@ -1,0 +1,65 @@
+{% extends "base_dashboard.html" %}
+{% block title %}User Management | Industrial Portal{% endblock %}
+{% block topbar_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">User Management</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">View and edit registered portal accounts, role assignments, and verification status.</p>
+  </div>
+  <div class="w-full sm:w-64">
+    <input type="search" data-table-search="admin-users-table" class="form-control" placeholder="Filter users...">
+  </div>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">All Users</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">{{ users|length }} account{{ users|length|pluralize }}</span>
+  </div>
+  <div class="ui-table-wrap">
+    <table id="admin-users-table" class="ui-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th data-sort="text">Name</th>
+          <th data-sort="text">Username</th>
+          <th data-sort="text">Email</th>
+          <th data-sort="text">Role</th>
+          <th data-sort="text">Verified</th>
+          <th data-sort="text">Joined</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="font-medium">
+            <div class="flex items-center gap-2.5">
+              {% include "includes/avatar.html" with user=u size="sm" %}
+              <span>{{ u.get_full_name|default:u.username }}</span>
+            </div>
+          </td>
+          <td class="mono-id">{{ u.username }}</td>
+          <td class="text-xs text-muted-foreground">{{ u.email }}</td>
+          <td><span class="ui-badge ui-badge-secondary">{{ u.get_role_display }}</span></td>
+          <td>{% if u.email_verified %}<span class="badge-status status-approved">Verified</span>{% else %}<span class="badge-status status-pending">Pending</span>{% endif %}</td>
+          <td class="text-muted-foreground text-xs">{{ u.date_joined|date:"M d, Y" }}</td>
+          <td class="text-right"><a href="{% url 'accounts:admin_user_edit' u.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="users" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No users found</h3>
+              <p class="text-xs text-muted-foreground m-0">Registered accounts will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

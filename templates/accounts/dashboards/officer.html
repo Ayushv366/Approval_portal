@@ -1,0 +1,78 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Officer Dashboard | Industrial Portal{% endblock %}
+{% block topbar_title %}Officer Dashboard{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Officer Dashboard</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Review assigned applications, record remarks, and track departmental clearances.</p>
+  </div>
+  <a href="{% url 'approvals:officer_assigned' %}?status=pending" class="ui-btn ui-btn-primary shrink-0">Open Pending Queue</a>
+</div>
+
+<div class="ui-kpi-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border mb-6">
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Assigned</span><i data-lucide="inbox" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_assigned }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Pending Verification</span><i data-lucide="clock" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ pending_verification }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Awaiting Action</span><i data-lucide="alert-circle" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ awaiting_action }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Overdue</span><i data-lucide="alert-triangle" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ overdue_applications }}</div>
+  </div>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <div>
+      <h2 class="ui-card-title">Assigned Applications</h2>
+      <p class="ui-card-description">Departmental review queue</p>
+    </div>
+    <a href="{% url 'approvals:officer_assigned' %}" class="ui-btn ui-btn-outline ui-btn-sm">View all</a>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>Applicant</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for review in assigned_applications %}
+        <tr>
+          <td class="font-medium mono-id">{{ review.application.application_number }}</td>
+          <td>{{ review.application.applicant.get_full_name|default:review.application.applicant.username }}</td>
+          <td>{{ review.department.name }}</td>
+          <td><span class="badge-status status-{{ review.status }}">{{ review.get_status_display }}</span></td>
+          <td class="text-muted-foreground text-xs">{{ review.updated_at|date:"M d, Y" }}</td>
+          <td class="text-right"><a href="{% url 'approvals:officer_review' review.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Review</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="inbox" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No assigned applications</h3>
+              <p class="text-xs text-muted-foreground m-0">Applications assigned to your department will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

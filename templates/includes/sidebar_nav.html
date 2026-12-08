@@ -1,0 +1,252 @@
+{% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
+  {% if request.user.role == 'industrialist' %}
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Workspace</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:industrialist_dashboard' %}" title="Overview" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'industrialist_dashboard' %}true{% else %}false{% endif %}">
+              <i data-lucide="layout-dashboard"></i><span class="sidebar-hide-collapsed truncate">Overview</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'industries:list' %}" title="My Industrial Units" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'industries' %}true{% else %}false{% endif %}">
+              <i data-lucide="factory"></i><span class="sidebar-hide-collapsed truncate">My Industrial Units</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div data-slot="sidebar-group">
+      <button type="button" data-collapsible-trigger aria-expanded="true" data-slot="sidebar-group-label" class="bg-transparent border-0 w-full cursor-pointer hover:text-sidebar-foreground">
+        <span>Clearances &amp; Services</span>
+        <i data-lucide="chevron-down" data-group-chevron class="size-3.5"></i>
+      </button>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'approvals:catalogue' %}" title="Apply for Approval" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'approvals' and url == 'catalogue' or ns == 'approvals' and url == 'catalogue_detail' or ns == 'approvals' and url == 'apply' or ns == 'approvals' and url == 'apply_for' %}true{% else %}false{% endif %}">
+              <i data-lucide="file-plus-2"></i><span class="sidebar-hide-collapsed truncate">Apply for Approval</span>
+            </a>
+            {% if ns == 'approvals' and url == 'catalogue' or ns == 'approvals' and url == 'catalogue_detail' or ns == 'approvals' and url == 'apply' or ns == 'approvals' and url == 'apply_for' %}
+            <ul data-slot="sidebar-menu-sub">
+              <li><a href="{% url 'approvals:catalogue' %}" data-slot="sidebar-menu-sub-button" data-active="{% if url == 'catalogue' or url == 'catalogue_detail' %}true{% else %}false{% endif %}">Catalogue</a></li>
+              <li><a href="{% url 'approvals:apply' %}" data-slot="sidebar-menu-sub-button" data-active="{% if url == 'apply' or url == 'apply_for' %}true{% else %}false{% endif %}">Application Wizard</a></li>
+            </ul>
+            {% endif %}
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'approvals:my_applications' %}" title="My Applications" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'approvals' and url == 'my_applications' or ns == 'approvals' and url == 'detail' %}true{% else %}false{% endif %}">
+              <i data-lucide="files"></i><span class="sidebar-hide-collapsed truncate">My Applications</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'compliance:my_compliance' %}" title="Compliance" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'compliance' %}true{% else %}false{% endif %}">
+              <i data-lucide="clipboard-check"></i><span class="sidebar-hide-collapsed truncate">Compliance</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'schemes:list' %}" title="Government Schemes" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'schemes' %}true{% else %}false{% endif %}">
+              <i data-lucide="landmark"></i><span class="sidebar-hide-collapsed truncate">Government Schemes</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'grievances:my_grievances' %}" title="Grievances" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'grievances' %}true{% else %}false{% endif %}">
+              <i data-lucide="message-square-warning"></i><span class="sidebar-hide-collapsed truncate">Grievances</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Account</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'notifications:list' %}" title="Notifications" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'notifications' %}true{% else %}false{% endif %}">
+              <i data-lucide="bell"></i><span class="sidebar-hide-collapsed truncate flex-1">Notifications</span>
+              {% if unread_notification_count %}<span data-slot="sidebar-menu-badge" class="sidebar-hide-collapsed">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:profile' %}" title="Profile & Settings" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'profile' %}true{% else %}false{% endif %}">
+              <i data-lucide="settings"></i><span class="sidebar-hide-collapsed truncate">Profile &amp; Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  {% elif request.user.role == 'officer' %}
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Department Queue</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:officer_dashboard' %}" title="Overview" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'officer_dashboard' %}true{% else %}false{% endif %}">
+              <i data-lucide="layout-dashboard"></i><span class="sidebar-hide-collapsed truncate">Overview</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'approvals:officer_assigned' %}" title="Assigned Applications" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'approvals' and request.GET.status != 'pending' %}true{% else %}false{% endif %}">
+              <i data-lucide="inbox"></i><span class="sidebar-hide-collapsed truncate">Assigned Applications</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'approvals:officer_assigned' %}?status=pending" title="Pending Verification" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'approvals' and request.GET.status == 'pending' %}true{% else %}false{% endif %}">
+              <i data-lucide="clock"></i><span class="sidebar-hide-collapsed truncate">Pending Verification</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Account</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'notifications:list' %}" title="Notifications" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'notifications' %}true{% else %}false{% endif %}">
+              <i data-lucide="bell"></i><span class="sidebar-hide-collapsed truncate flex-1">Notifications</span>
+              {% if unread_notification_count %}<span data-slot="sidebar-menu-badge" class="sidebar-hide-collapsed">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:profile' %}" title="Profile & Settings" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'profile' %}true{% else %}false{% endif %}">
+              <i data-lucide="settings"></i><span class="sidebar-hide-collapsed truncate">Profile &amp; Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  {% elif request.user.role == 'inspector' %}
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Field Operations</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:inspector_dashboard' %}" title="Overview" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'inspector_dashboard' %}true{% else %}false{% endif %}">
+              <i data-lucide="layout-dashboard"></i><span class="sidebar-hide-collapsed truncate">Overview</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'inspections:list' %}" title="Inspections" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'inspections' and request.GET.status != 'scheduled' %}true{% else %}false{% endif %}">
+              <i data-lucide="clipboard-list"></i><span class="sidebar-hide-collapsed truncate">Inspections</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'inspections:list' %}?status=scheduled" title="Upcoming Visits" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'inspections' and request.GET.status == 'scheduled' %}true{% else %}false{% endif %}">
+              <i data-lucide="calendar"></i><span class="sidebar-hide-collapsed truncate">Upcoming Visits</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Account</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'notifications:list' %}" title="Notifications" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'notifications' %}true{% else %}false{% endif %}">
+              <i data-lucide="bell"></i><span class="sidebar-hide-collapsed truncate flex-1">Notifications</span>
+              {% if unread_notification_count %}<span data-slot="sidebar-menu-badge" class="sidebar-hide-collapsed">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:profile' %}" title="Profile & Settings" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'profile' %}true{% else %}false{% endif %}">
+              <i data-lucide="settings"></i><span class="sidebar-hide-collapsed truncate">Profile &amp; Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  {% else %}
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Platform</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:admin_dashboard' %}" title="Overview" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'admin_dashboard' %}true{% else %}false{% endif %}">
+              <i data-lucide="layout-dashboard"></i><span class="sidebar-hide-collapsed truncate">Overview</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'analytics:dashboard' %}" title="Analytics" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'analytics' %}true{% else %}false{% endif %}">
+              <i data-lucide="bar-chart-3"></i><span class="sidebar-hide-collapsed truncate">Analytics</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'audit:list' %}" title="Audit Logs" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'audit' %}true{% else %}false{% endif %}">
+              <i data-lucide="scroll-text"></i><span class="sidebar-hide-collapsed truncate">Audit Logs</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div data-slot="sidebar-group">
+      <button type="button" data-collapsible-trigger aria-expanded="true" data-slot="sidebar-group-label" class="bg-transparent border-0 w-full cursor-pointer hover:text-sidebar-foreground">
+        <span>Administration</span>
+        <i data-lucide="chevron-down" data-group-chevron class="size-3.5"></i>
+      </button>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:admin_users' %}" title="User Management" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'admin_users' or ns == 'accounts' and url == 'admin_user_edit' %}true{% else %}false{% endif %}">
+              <i data-lucide="users"></i><span class="sidebar-hide-collapsed truncate">User Management</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'departments:list' %}" title="Departments" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'departments' %}true{% else %}false{% endif %}">
+              <i data-lucide="building"></i><span class="sidebar-hide-collapsed truncate">Departments</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'approvals:admin_catalogue' %}" title="Approval Catalogue" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'approvals' %}true{% else %}false{% endif %}">
+              <i data-lucide="book-open"></i><span class="sidebar-hide-collapsed truncate">Approval Catalogue</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'schemes:admin_list' %}" title="Schemes" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'schemes' %}true{% else %}false{% endif %}">
+              <i data-lucide="landmark"></i><span class="sidebar-hide-collapsed truncate">Schemes</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'compliance:admin_rules' %}" title="Compliance Rules" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'compliance' %}true{% else %}false{% endif %}">
+              <i data-lucide="clipboard-check"></i><span class="sidebar-hide-collapsed truncate">Compliance Rules</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'grievances:admin_list' %}" title="Grievances" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'grievances' %}true{% else %}false{% endif %}">
+              <i data-lucide="message-square-warning"></i><span class="sidebar-hide-collapsed truncate">Grievances</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div data-slot="sidebar-group">
+      <div data-slot="sidebar-group-label">Account</div>
+      <div data-slot="sidebar-group-content">
+        <ul data-slot="sidebar-menu">
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'notifications:list' %}" title="Notifications" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'notifications' %}true{% else %}false{% endif %}">
+              <i data-lucide="bell"></i><span class="sidebar-hide-collapsed truncate flex-1">Notifications</span>
+              {% if unread_notification_count %}<span data-slot="sidebar-menu-badge" class="sidebar-hide-collapsed">{{ unread_notification_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'accounts:profile' %}" title="System Settings" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'profile' %}true{% else %}false{% endif %}">
+              <i data-lucide="settings"></i><span class="sidebar-hide-collapsed truncate">System Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  {% endif %}
+{% endwith %}

@@ -1,0 +1,93 @@
+{% extends "base_dashboard.html" %}
+{% block title %}My Applications | Industrial Portal{% endblock %}
+{% block topbar_title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">My Applications</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Track application status and departmental review progress.</p>
+  </div>
+  <a href="{% url 'approvals:catalogue' %}" class="ui-btn ui-btn-primary shrink-0"><i data-lucide="plus"></i> New Application</a>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">Submitted &amp; Draft Applications</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">{{ applications|length }} record{{ applications|length|pluralize }}</span>
+  </div>
+  <div class="ui-table-toolbar">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+      <div class="md:col-span-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by application, approval, or unit..."></div>
+      <div class="md:col-span-4">
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for val,label in statuses %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline flex-1">Filter</button>
+        {% if q or status %}<a href="{% url 'approvals:my_applications' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th data-sort="text">Application</th>
+          <th data-sort="text">Approval</th>
+          <th data-sort="text">Unit</th>
+          <th data-sort="text">Status</th>
+          <th data-sort="text">Submitted</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="font-medium mono-id"><a href="{% url 'approvals:detail' app.pk %}" class="text-primary hover:underline no-underline">{{ app.application_number }}</a></td>
+          <td>{{ app.approval_type.name }}</td>
+          <td>{{ app.industrial_unit.name }}</td>
+          <td><span class="badge-status status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+          <td class="text-muted-foreground text-xs">{{ app.submitted_at|date:"M d, Y"|default:"Draft" }}</td>
+          <td class="text-right">
+            <div class="ui-dropdown" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="ui-btn ui-btn-ghost ui-btn-icon-sm" aria-label="Row actions">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+              <div class="ui-dropdown-menu" data-dropdown-menu role="menu">
+                <button type="button"
+                        role="menuitem"
+                        class="ui-dropdown-item"
+                        data-sheet-open="portal-quick-sheet"
+                        data-sheet-title="{{ app.application_number|escape }}"
+                        data-sheet-subtitle="{{ app.approval_type.name|escape }}"
+                        data-sheet-url="{% url 'approvals:detail' app.pk %}"
+                        data-sheet-url-label="Track Application"
+                        data-sheet-fields='[["Application No","{{ app.application_number|escapejs }}"],["Approval Type","{{ app.approval_type.name|escapejs }}"],["Industrial Unit","{{ app.industrial_unit.name|escapejs }}"],["Department","{{ app.approval_type.department.name|escapejs }}"],["Status","{{ app.get_status_display|escapejs }}"],["Submitted","{{ app.submitted_at|date:"M d, Y H:i"|default:"Draft"|escapejs }}"]]'>
+                  <i data-lucide="panel-right-open"></i> Quick View
+                </button>
+                <a href="{% url 'approvals:detail' app.pk %}" class="ui-dropdown-item" role="menuitem">
+                  <i data-lucide="arrow-up-right"></i> Track Progress
+                </a>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="files" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No applications yet</h3>
+              <p class="text-xs text-muted-foreground m-0">Browse the approval catalogue to start your first application.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

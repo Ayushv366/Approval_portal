@@ -1,0 +1,78 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Profile &amp; Settings | Industrial Portal{% endblock %}
+{% block topbar_title %}Profile &amp; Settings{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Profile &amp; Settings</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Manage your account information and profile details.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-8">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header">
+        <h2 class="ui-card-title">Account Information</h2>
+        <p class="ui-card-description">Update contact details, organization, and address</p>
+      </div>
+      <div class="ui-card-content">
+        <form method="post" novalidate class="flex flex-col gap-5">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="ui-alert ui-alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.first_name.id_for_label }}">First name</label>{{ form.first_name }}{% for e in form.first_name.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.last_name.id_for_label }}">Last name</label>{{ form.last_name }}{% for e in form.last_name.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% for e in form.email.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.phone.id_for_label }}">Phone</label>{{ form.phone }}{% for e in form.phone.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.organization.id_for_label }}">Organization</label>{{ form.organization }}{% for e in form.organization.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.designation.id_for_label }}">Designation</label>{{ form.designation }}{% for e in form.designation.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.employee_id.id_for_label }}">Employee ID</label>{{ form.employee_id }}{% for e in form.employee_id.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+            <div class="sm:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.address.id_for_label }}">Address</label>{{ form.address }}{% for e in form.address.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+          </div>
+          <div>
+            <button type="submit" class="ui-btn ui-btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-4">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header">
+        <h2 class="ui-card-title">Account Status</h2>
+      </div>
+      <div class="ui-card-content flex flex-col gap-4">
+        <div class="flex items-center gap-3 pb-3 border-b border-border">
+          {% if request.user.email_verified %}
+            {% include "includes/avatar.html" with user=request.user size="lg" badge_icon="check" badge_class="bg-emerald-600 text-white" %}
+          {% else %}
+            {% include "includes/avatar.html" with user=request.user size="lg" badge_icon="clock" badge_class="bg-amber-600 text-white" %}
+          {% endif %}
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-foreground truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+            <div class="text-xs text-muted-foreground truncate">{{ request.user.get_role_display }}</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-xs text-muted-foreground">Username</div>
+          <div class="text-sm font-medium mono-id text-foreground mt-0.5">{{ request.user.username }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-muted-foreground mb-1.5">Email verification</div>
+          {% if request.user.email_verified %}
+            <span class="badge-status status-approved">Verified</span>
+          {% else %}
+            <span class="badge-status status-pending">Not verified</span>
+            <div class="mt-2"><a href="{% url 'accounts:resend_verification' %}" class="ui-btn ui-btn-outline ui-btn-sm">Resend verification email</a></div>
+          {% endif %}
+        </div>
+        <div class="pt-3 border-t border-border">
+          <div class="text-xs text-muted-foreground mb-1.5">Password</div>
+          <a href="{% url 'accounts:password_reset' %}" class="ui-btn ui-btn-outline ui-btn-sm">Reset password</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

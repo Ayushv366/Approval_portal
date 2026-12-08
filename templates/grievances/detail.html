@@ -1,0 +1,74 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ grievance.ticket_number }} | Industrial Portal{% endblock %}
+{% block topbar_title %}Grievance Details{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground mono-id m-0">{{ grievance.ticket_number }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ grievance.subject }}</p>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <span class="badge-status status-{{ grievance.status }}">{{ grievance.get_status_display }}</span>
+    <a href="{% url 'grievances:my_grievances' %}" class="ui-btn ui-btn-outline ui-btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 flex flex-col gap-6">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Details</h2></div>
+      <div class="ui-card-content">
+        <dl class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 text-sm m-0">
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Category</dt><dd class="sm:col-span-8 m-0">{{ grievance.category }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Department</dt><dd class="sm:col-span-8 m-0">{{ grievance.assigned_department.name|default:"-" }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Priority</dt><dd class="sm:col-span-8 m-0">{{ grievance.get_priority_display }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Description</dt><dd class="sm:col-span-8 m-0">{{ grievance.description }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Conversation</h2></div>
+      <div class="ui-card-content flex flex-col gap-4">
+        <div class="flex flex-col gap-3">
+          {% for m in grievance.messages.all %}
+          <div class="p-3 rounded-md border border-border bg-muted/30 flex items-start gap-2.5">
+            {% include "includes/avatar.html" with user=m.sender size="sm" class="mt-0.5" %}
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-foreground">{{ m.sender.get_full_name|default:m.sender.username|default:"System" }} <span class="text-muted-foreground font-normal tabular-nums">&middot; {{ m.created_at|date:"M d, Y H:i" }}</span></div>
+              <div class="text-sm text-foreground mt-1">{{ m.message }}</div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No messages yet.</p>
+          {% endfor %}
+        </div>
+        <form method="post" class="flex flex-col gap-2.5 pt-2 border-t border-border">
+          {% csrf_token %}
+          {{ form.message }}
+          <div><button class="ui-btn ui-btn-primary ui-btn-sm" type="submit">Send Message</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Attachments &amp; Resolution</h2></div>
+      <div class="ui-card-content flex flex-col gap-3">
+        {% for a in grievance.attachments.all %}
+          <div><a href="{{ a.file.url }}" target="_blank" rel="noopener" class="text-xs font-medium text-primary hover:underline no-underline">{{ a.file.name }}</a></div>
+        {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No attachments.</p>
+        {% endfor %}
+        {% if grievance.resolution_remarks %}
+          <div class="pt-3 border-t border-border text-sm">
+            <span class="text-muted-foreground font-medium">Resolution:</span> {{ grievance.resolution_remarks }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

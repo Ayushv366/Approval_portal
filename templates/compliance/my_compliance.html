@@ -1,0 +1,92 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Compliance Management | Industrial Portal{% endblock %}
+{% block topbar_title %}Compliance Management{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Compliance Management</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Track regulatory obligations, renewals, and upcoming deadlines.</p>
+  </div>
+  <a href="{% url 'compliance:create_record' %}" class="ui-btn ui-btn-primary shrink-0"><i data-lucide="plus"></i> Add Record</a>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">Compliance Records</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">{{ records|length }} record{{ records|length|pluralize }}</span>
+  </div>
+  <div class="ui-table-toolbar">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+      <div class="md:col-span-4">
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for v,l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline">Filter</button>
+        {% if status %}<a href="{% url 'compliance:my_compliance' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table" data-sortable-table>
+      <thead><tr><th data-sort="text">Unit</th><th data-sort="text">Rule</th><th data-sort="text">Due Date</th><th data-sort="text">Expiry</th><th data-sort="text">Status</th><th class="text-right">Action</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="font-medium">{{ r.industrial_unit.name }}</td>
+          <td>
+            <div class="font-medium">{{ r.compliance_rule.title }}</div>
+            <div class="text-xs text-muted-foreground">{{ r.compliance_rule.get_severity_display }} severity</div>
+          </td>
+          <td class="text-muted-foreground text-xs">{{ r.due_date|date:"M d, Y" }}</td>
+          <td class="text-muted-foreground text-xs">{{ r.expiry_date|date:"M d, Y"|default:"-" }}</td>
+          <td><span class="badge-status status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+          <td class="text-right">
+            {% if r.status != 'compliant' %}
+            <form id="renew-form-{{ r.pk }}" method="post" action="{% url 'compliance:renew_record' r.pk %}" class="inline">
+              {% csrf_token %}
+              <button type="button"
+                      data-confirm-dialog="renew-confirm-dialog"
+                      data-confirm-form="renew-form-{{ r.pk }}"
+                      data-confirm-title="Mark compliance as renewed?"
+                      data-confirm-desc="Confirm renewal for {{ r.compliance_rule.title|escapejs }} ({{ r.industrial_unit.name|escapejs }})."
+                      class="ui-btn ui-btn-outline ui-btn-sm">
+                Mark Renewed
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="clipboard-check" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No compliance records</h3>
+              <p class="text-xs text-muted-foreground m-0">Add compliance records to track deadlines and renewals.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Renew Confirmation AlertDialog -->
+<div id="renew-confirm-dialog" class="ui-dialog-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="renew-dialog-title">
+  <div class="ui-dialog-panel p-6">
+    <div class="flex flex-col gap-2 mb-5">
+      <h2 id="renew-dialog-title" data-confirm-title-target class="font-display text-base font-semibold text-foreground m-0">Mark compliance as renewed?</h2>
+      <p data-confirm-desc-target class="text-sm text-muted-foreground m-0">This will update the record status to Compliant.</p>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" data-dialog-close class="ui-btn ui-btn-outline">Cancel</button>
+      <button type="button" data-confirm-submit class="ui-btn ui-btn-primary">Confirm Renewal</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

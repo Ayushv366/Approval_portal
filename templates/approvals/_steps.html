@@ -1,0 +1,18 @@
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6" aria-label="Application progress">
+  <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs {% if step == 1 %}border-primary bg-primary/5 text-foreground font-semibold{% elif step > 1 %}border-emerald-200 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300{% else %}border-border bg-card text-muted-foreground{% endif %}" {% if step == 1 %}aria-current="step"{% endif %}>
+    <span class="size-6 rounded-md grid place-items-center font-mono text-[11px] font-bold shrink-0 {% if step == 1 %}bg-primary text-primary-foreground{% elif step > 1 %}bg-emerald-700 text-white{% else %}bg-muted text-muted-foreground{% endif %}">{% if step > 1 %}<i data-lucide="check" class="size-3.5"></i>{% else %}1{% endif %}</span>
+    <span>Select Unit</span>
+  </div>
+  <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs {% if step == 2 %}border-primary bg-primary/5 text-foreground font-semibold{% elif step > 2 %}border-emerald-200 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300{% else %}border-border bg-card text-muted-foreground{% endif %}" {% if step == 2 %}aria-current="step"{% endif %}>
+    <span class="size-6 rounded-md grid place-items-center font-mono text-[11px] font-bold shrink-0 {% if step == 2 %}bg-primary text-primary-foreground{% elif step > 2 %}bg-emerald-700 text-white{% else %}bg-muted text-muted-foreground{% endif %}">{% if step > 2 %}<i data-lucide="check" class="size-3.5"></i>{% else %}2{% endif %}</span>
+    <span>Project Details</span>
+  </div>
+  <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs {% if step == 3 %}border-primary bg-primary/5 text-foreground font-semibold{% elif step > 3 %}border-emerald-200 bg-emerald-50/70 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300{% else %}border-border bg-card text-muted-foreground{% endif %}" {% if step == 3 %}aria-current="step"{% endif %}>
+    <span class="size-6 rounded-md grid place-items-center font-mono text-[11px] font-bold shrink-0 {% if step == 3 %}bg-primary text-primary-foreground{% elif step > 3 %}bg-emerald-700 text-white{% else %}bg-muted text-muted-foreground{% endif %}">{% if step > 3 %}<i data-lucide="check" class="size-3.5"></i>{% else %}3{% endif %}</span>
+    <span>Documents</span>
+  </div>
+  <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border text-xs {% if step == 4 %}border-primary bg-primary/5 text-foreground font-semibold{% else %}border-border bg-card text-muted-foreground{% endif %}" {% if step == 4 %}aria-current="step"{% endif %}>
+    <span class="size-6 rounded-md grid place-items-center font-mono text-[11px] font-bold shrink-0 {% if step == 4 %}bg-primary text-primary-foreground{% else %}bg-muted text-muted-foreground{% endif %}">4</span>
+    <span>Review &amp; Submit</span>
+  </div>
+</div>

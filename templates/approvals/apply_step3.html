@@ -1,0 +1,150 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Apply - Step 3 | Industrial Portal{% endblock %}
+{% block topbar_title %}New Application{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Upload Documents</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Step 3 of 4: Upload required documents for {{ application.approval_type.name }}.</p>
+</div>
+{% include "approvals/_steps.html" with step=3 %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header">
+        <h2 class="ui-card-title">Upload Documents</h2>
+        <p class="ui-card-description">Drag files into the dropzone or add document rows manually</p>
+      </div>
+      <div class="ui-card-content">
+        {% if required_docs %}
+        <div class="p-3.5 rounded-md border border-border bg-muted/40 mb-4 text-xs">
+          <div class="font-semibold text-foreground mb-1">Required documents</div>
+          <ul class="list-disc pl-4 m-0 flex flex-col gap-0.5 text-muted-foreground">
+            {% for d in required_docs %}<li>{{ d }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <div id="doc-dropzone" tabindex="0" role="button" aria-label="Drop files here or click to select files"
+             class="mb-4 rounded-lg border-2 border-dashed border-border hover:border-primary/60 bg-muted/20 p-6 text-center cursor-pointer transition-colors">
+          <div class="size-10 rounded-md bg-secondary border border-border text-primary grid place-items-center mx-auto mb-2.5">
+            <i data-lucide="upload-cloud" class="size-5"></i>
+          </div>
+          <div class="text-sm font-medium text-foreground">Drop files here or click to browse</div>
+          <div class="text-xs text-muted-foreground mt-1">PDF, PNG, JPG or office documents</div>
+          <input id="doc-drop-picker" type="file" multiple class="hidden">
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="flex flex-col gap-4">
+          {% csrf_token %}
+          <div id="doc-rows" class="flex flex-col gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center doc-row">
+              <div class="sm:col-span-5"><input type="text" name="document_name" class="form-control" placeholder="Document name"></div>
+              <div class="sm:col-span-6"><input type="file" name="document_file" class="form-control"></div>
+              <div class="sm:col-span-1"></div>
+            </div>
+          </div>
+          <div>
+            <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="addDocRow()"><i data-lucide="plus"></i> Add another row</button>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-border">
+            <a href="{% url 'approvals:apply' %}?step=2" class="ui-btn ui-btn-outline">Back</a>
+            <button class="ui-btn ui-btn-primary" type="submit">Save &amp; Continue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Uploaded Documents</h2>
+        <span class="ui-badge ui-badge-secondary tabular-nums">{{ docs|length }}</span>
+      </div>
+      <div class="ui-card-content flex flex-col gap-2.5">
+        {% for d in docs %}
+          <div class="flex items-center justify-between gap-2 {% if not forloop.last %}pb-2.5 border-b border-border{% endif %}">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-foreground truncate">{{ d.document_name }}</div>
+              <div class="text-xs text-muted-foreground tabular-nums">{{ d.uploaded_at|date:"M d, Y H:i" }}</div>
+            </div>
+            <a href="{{ d.file.url }}" class="ui-btn ui-btn-outline ui-btn-sm shrink-0" target="_blank" rel="noopener">View</a>
+          </div>
+        {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No documents uploaded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function addDocRow(nameVal = '', fileObj = null) {
+    const container = document.getElementById('doc-rows');
+    const firstEmpty = Array.from(container.querySelectorAll('.doc-row')).find(r => {
+      const f = r.querySelector('input[type="file"]');
+      return f && f.files.length === 0 && !r.querySelector('input[name="document_name"]').value.trim();
+    });
+
+    let row = firstEmpty;
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center doc-row';
+      row.innerHTML = '<div class="sm:col-span-5"><input type="text" name="document_name" class="form-control" placeholder="Document name"></div>'
+        + '<div class="sm:col-span-6"><input type="file" name="document_file" class="form-control"></div>'
+        + '<div class="sm:col-span-1 flex justify-end"><button type="button" class="ui-btn ui-btn-ghost ui-btn-icon-sm" onclick="this.closest(\'.doc-row\').remove()" aria-label="Remove row"><i data-lucide="x" class="size-3.5"></i></button></div>';
+      container.appendChild(row);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    if (nameVal) {
+      row.querySelector('input[name="document_name"]').value = nameVal;
+    }
+    if (fileObj) {
+      const fileInput = row.querySelector('input[type="file"]');
+      const dt = new DataTransfer();
+      dt.items.add(fileObj);
+      fileInput.files = dt.files;
+    }
+  }
+
+  const dropzone = document.getElementById('doc-dropzone');
+  const picker = document.getElementById('doc-drop-picker');
+  const handleFiles = (fileList) => {
+    Array.from(fileList).forEach(file => {
+      const base = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+      addDocRow(base, file);
+    });
+    if (fileList.length && window.uiToast) {
+      window.uiToast({
+        title: `${fileList.length} file${fileList.length > 1 ? 's' : ''} staged`,
+        description: 'Click "Save & Continue" to upload.',
+        variant: 'info',
+        duration: 2600
+      });
+    }
+  };
+
+  dropzone.addEventListener('click', () => picker.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); picker.click(); }
+  });
+  picker.addEventListener('change', () => {
+    handleFiles(picker.files);
+    picker.value = '';
+  });
+  dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('border-primary', 'bg-accent/50');
+  });
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('border-primary', 'bg-accent/50');
+  });
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('border-primary', 'bg-accent/50');
+    handleFiles(e.dataTransfer.files);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Inspections | Industrial Portal{% endblock %}
+{% block topbar_title %}Inspections{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Assigned Inspections</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">View and manage your inspection assignments.</p>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">Inspection Assignments</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">{{ inspections|length }} assignment{{ inspections|length|pluralize }}</span>
+  </div>
+  <div class="ui-table-toolbar">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+      <div class="md:col-span-4">
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for v,l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline">Filter</button>
+        {% if status %}<a href="{% url 'inspections:list' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table" data-sortable-table>
+      <thead><tr><th data-sort="text">Inspection</th><th data-sort="text">Unit</th><th data-sort="text">Scheduled</th><th data-sort="text">Type</th><th data-sort="text">Status</th><th class="text-right">Action</th></tr></thead>
+      <tbody>
+        {% for i in inspections %}
+        <tr>
+          <td class="font-medium mono-id">{{ i.inspection_number }}</td>
+          <td>{{ i.industrial_unit.name }}</td>
+          <td class="text-muted-foreground text-xs">{{ i.scheduled_date|date:"M d, Y" }}</td>
+          <td>{{ i.get_inspection_type_display }}</td>
+          <td><span class="badge-status status-{{ i.status }}">{{ i.get_status_display }}</span></td>
+          <td class="text-right"><a href="{% url 'inspections:detail' i.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="clipboard-list" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No inspections assigned</h3>
+              <p class="text-xs text-muted-foreground m-0">Inspections assigned to you will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

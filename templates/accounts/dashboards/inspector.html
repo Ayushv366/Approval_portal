@@ -1,0 +1,74 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Inspector Dashboard | Industrial Portal{% endblock %}
+{% block topbar_title %}Inspector Dashboard{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Inspector Dashboard</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Manage assigned inspections, upcoming site visits, and submitted compliance reports.</p>
+  </div>
+  <a href="{% url 'inspections:list' %}?status=scheduled" class="ui-btn ui-btn-primary shrink-0">Upcoming Site Visits</a>
+</div>
+
+<div class="ui-kpi-strip grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border mb-6">
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Total Inspections</span><i data-lucide="clipboard-list" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_inspections }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Upcoming Visits</span><i data-lucide="calendar" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ upcoming_inspections }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Completed</span><i data-lucide="check-circle-2" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ completed_inspections }}</div>
+  </div>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <div>
+      <h2 class="ui-card-title">Assigned Inspections</h2>
+      <p class="ui-card-description">Scheduled and completed site inspections</p>
+    </div>
+    <a href="{% url 'inspections:list' %}" class="ui-btn ui-btn-outline ui-btn-sm">View all</a>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          <th>Inspection</th>
+          <th>Industrial Unit</th>
+          <th>Scheduled</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for insp in assigned_inspections %}
+        <tr>
+          <td class="font-medium mono-id">{{ insp.inspection_number }}</td>
+          <td>{{ insp.industrial_unit.name }}</td>
+          <td class="text-muted-foreground text-xs">{{ insp.scheduled_date|date:"M d, Y" }}</td>
+          <td>{{ insp.get_inspection_type_display }}</td>
+          <td><span class="badge-status status-{{ insp.status }}">{{ insp.get_status_display }}</span></td>
+          <td class="text-right"><a href="{% url 'inspections:detail' insp.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="clipboard-list" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No inspections assigned</h3>
+              <p class="text-xs text-muted-foreground m-0">Assigned inspections and site visits will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

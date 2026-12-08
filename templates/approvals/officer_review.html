@@ -1,0 +1,114 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Review {{ application.application_number }} | Industrial Portal{% endblock %}
+{% block topbar_title %}Review Application{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Review <span class="mono-id">{{ application.application_number }}</span></h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ application.approval_type.name }} &middot; {{ review.department.name }}</p>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <span class="badge-status status-{{ review.status }}">{{ review.get_status_display }}</span>
+    <a href="{% url 'approvals:officer_assigned' %}" class="ui-btn ui-btn-outline ui-btn-sm">Back</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7 flex flex-col gap-6">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Applicant &amp; Unit</h2></div>
+      <div class="ui-card-content">
+        <dl class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 text-sm m-0">
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Applicant</dt><dd class="sm:col-span-8 m-0">{{ application.applicant.get_full_name|default:application.applicant.username }} ({{ application.applicant.email }})</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Industrial unit</dt><dd class="sm:col-span-8 font-medium m-0">{{ application.industrial_unit.name }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Category</dt><dd class="sm:col-span-8 m-0">{{ application.industrial_unit.industry_category }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Location</dt><dd class="sm:col-span-8 m-0">{{ application.industrial_unit.district }}, {{ application.industrial_unit.state }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Project</dt><dd class="sm:col-span-8 m-0">{{ application.form_data.project_description|default:"-" }}</dd>
+          <dt class="sm:col-span-4 text-muted-foreground font-medium">Proposed activity</dt><dd class="sm:col-span-8 m-0">{{ application.form_data.proposed_activity|default:"-" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Departmental Workflow (All Departments)</h2></div>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><th>Department</th><th>Status</th><th>Remarks</th></tr></thead>
+          <tbody>
+            {% for r in application.departmental_reviews.all %}
+            <tr class="{% if r.pk == review.pk %}bg-accent/60{% endif %}">
+              <td class="font-medium">
+                {{ r.department.name }}
+                {% if r.pk == review.pk %}<span class="ui-badge ui-badge-secondary ml-1.5">Your dept</span>{% endif %}
+              </td>
+              <td><span class="badge-status status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+              <td class="text-xs">{{ r.remarks|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Documents</h2></div>
+      <div class="ui-card-content flex flex-col gap-2.5">
+        {% for d in application.documents.all %}
+          <div class="flex items-center justify-between gap-2 {% if not forloop.last %}pb-2.5 border-b border-border{% endif %}">
+            <span class="text-sm truncate">{{ d.document_name }}</span>
+            <a href="{{ d.file.url }}" target="_blank" rel="noopener" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">View</a>
+          </div>
+        {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No documents uploaded.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header">
+        <h2 class="ui-card-title">Take Action</h2>
+        <p class="ui-card-description">Submit your departmental review decision</p>
+      </div>
+      <div class="ui-card-content">
+        <form id="officer-review-form" method="post" class="flex flex-col gap-4">
+          {% csrf_token %}
+          <div class="flex flex-col gap-1.5">
+            <label class="ui-label m-0" for="{{ form.action.id_for_label }}">Action</label>
+            {{ form.action }}
+            {% for e in form.action.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="ui-label m-0" for="{{ form.remarks.id_for_label }}">Remarks</label>
+            {{ form.remarks }}
+            <p class="form-text m-0">Required for rejection or change requests.</p>
+            {% for e in form.remarks.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+          </div>
+          <button type="button"
+                  data-confirm-dialog="review-confirm-dialog"
+                  data-confirm-form="officer-review-form"
+                  class="ui-btn ui-btn-primary w-full">
+            Submit Review Decision
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Review Confirmation AlertDialog -->
+<div id="review-confirm-dialog" class="ui-dialog-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="review-confirm-title">
+  <div class="ui-dialog-panel p-6">
+    <div class="flex flex-col gap-2 mb-5">
+      <h2 id="review-confirm-title" class="font-display text-base font-semibold text-foreground m-0">Confirm review decision?</h2>
+      <p class="text-sm text-muted-foreground m-0">This decision and your remarks will be recorded in the application history and update overall workflow status.</p>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button type="button" data-dialog-close class="ui-btn ui-btn-outline">Cancel</button>
+      <button type="button" data-confirm-submit class="ui-btn ui-btn-primary">Confirm Decision</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

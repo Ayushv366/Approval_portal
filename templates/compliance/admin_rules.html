@@ -1,0 +1,49 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Compliance Rules | Industrial Portal{% endblock %}
+{% block topbar_title %}Compliance Rules{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Compliance Rules</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Manage compliance rules used for tracking industrial obligations.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Configured Rules</h2></div>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><th>Title</th><th>Department</th><th>Severity</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in rules %}
+            <tr>
+              <td class="font-medium">{{ r.title }}</td>
+              <td>{{ r.department.name|default:"-" }}</td>
+              <td>{{ r.get_severity_display }}</td>
+              <td>{% if r.is_active %}<span class="badge-status status-active">Active</span>{% else %}<span class="badge-status status-inactive">Inactive</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted-foreground text-xs p-5">No rules configured.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Add Rule</h2></div>
+      <div class="ui-card-content">
+        <form method="post" novalidate class="flex flex-col gap-3.5">
+          {% csrf_token %}
+          {% for field in form %}
+            {% include "includes/form_field.html" with field=field %}
+          {% endfor %}
+          <button class="ui-btn ui-btn-primary mt-1" type="submit">Save Rule</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

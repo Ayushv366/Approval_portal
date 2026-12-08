@@ -1,0 +1,51 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ scheme.name }} | Industrial Portal{% endblock %}
+{% block topbar_title %}Scheme Details{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">{{ scheme.name }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0 flex items-center gap-2 flex-wrap">
+      <span>{{ scheme.issuing_department }}</span>
+      {% if scheme.is_demo %}<span class="ui-badge ui-badge-amber">Demo / Illustrative</span>{% endif %}
+    </p>
+  </div>
+  <a href="{% url 'schemes:list' %}" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">Back to Schemes</a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-8 flex flex-col gap-6">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Financial Benefits</h2></div>
+      <div class="ui-card-content text-sm text-foreground leading-relaxed">{{ scheme.financial_benefits|linebreaks }}</div>
+    </div>
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Eligibility Criteria</h2></div>
+      <div class="ui-card-content text-sm text-foreground leading-relaxed">{{ scheme.eligibility_criteria|linebreaks }}</div>
+    </div>
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Required Documents</h2></div>
+      <div class="ui-card-content text-sm text-foreground leading-relaxed">{{ scheme.required_documents|default:"Not specified"|linebreaks }}</div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-4">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Summary</h2></div>
+      <div class="ui-card-content flex flex-col gap-3 text-sm">
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Category</span><span class="font-medium text-right">{{ scheme.get_category_display }}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Target industry</span><span class="font-medium text-right">{{ scheme.target_industry|default:"All" }}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Business size</span><span class="font-medium text-right">{{ scheme.target_business_size|default:"All" }}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-muted-foreground">Deadline</span><span class="font-medium tabular-nums text-right">{{ scheme.application_deadline|date:"M d, Y"|default:"Not specified" }}</span></div>
+        {% if scheme.official_link %}
+          <a href="{{ scheme.official_link }}" target="_blank" rel="noopener" class="ui-btn ui-btn-outline ui-btn-sm w-full mt-1">Official link</a>
+        {% endif %}
+        <div class="ui-alert ui-alert-warning mt-1 text-xs">
+          This is demo/illustrative information for an academic prototype. Verify with official sources before relying on it.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

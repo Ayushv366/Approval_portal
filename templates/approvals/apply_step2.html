@@ -1,0 +1,44 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Apply - Step 2 | Industrial Portal{% endblock %}
+{% block topbar_title %}New Application{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Application Details</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Step 2 of 4: Provide details for <strong class="text-foreground">{{ application.approval_type.name }}</strong>.</p>
+</div>
+{% include "approvals/_steps.html" with step=2 %}
+<div class="ui-card max-w-3xl">
+  <div class="ui-card-content">
+    <form method="post" novalidate class="flex flex-col gap-4">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="ui-alert ui-alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="flex flex-col gap-1.5">
+        <label class="ui-label m-0" for="{{ form.project_description.id_for_label }}">Project / application description</label>
+        {{ form.project_description }}
+        {% for e in form.project_description.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="ui-label m-0" for="{{ form.proposed_activity.id_for_label }}">Proposed activity</label>
+        {{ form.proposed_activity }}
+        {% for e in form.proposed_activity.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label class="ui-label m-0" for="{{ form.commencement_date.id_for_label }}">Expected commencement date</label>
+          {{ form.commencement_date }}
+          {% for e in form.commencement_date.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="ui-label m-0" for="{{ form.additional_details.id_for_label }}">Additional details</label>
+        {{ form.additional_details }}
+      </div>
+      <div class="flex items-center gap-2 pt-2">
+        <a href="{% url 'approvals:apply' %}?step=1" class="ui-btn ui-btn-outline">Back</a>
+        <button class="ui-btn ui-btn-primary" type="submit">Save &amp; Continue</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

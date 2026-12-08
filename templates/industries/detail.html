@@ -1,0 +1,64 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ unit.name }} | Industrial Portal{% endblock %}
+{% block topbar_title %}Industrial Unit{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">{{ unit.name }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ unit.industry_category }} &middot; {{ unit.district }}, {{ unit.state }}</p>
+  </div>
+  <div class="flex items-center gap-2 shrink-0">
+    <span class="badge-status status-{{ unit.status }}">{{ unit.get_status_display }}</span>
+    <a href="{% url 'industries:edit' unit.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Edit Unit</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Unit Details</h2></div>
+      <div class="ui-card-content">
+        <dl class="grid grid-cols-12 gap-y-2.5 gap-x-3 text-sm m-0">
+          <dt class="col-span-5 text-muted-foreground font-medium">Business type</dt><dd class="col-span-7 m-0">{{ unit.business_type }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Category</dt><dd class="col-span-7 m-0">{{ unit.industry_category }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Address</dt><dd class="col-span-7 m-0">{{ unit.registered_address }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">State / District</dt><dd class="col-span-7 m-0">{{ unit.state }} / {{ unit.district }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Pincode</dt><dd class="col-span-7 mono-id m-0">{{ unit.pincode }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Investment</dt><dd class="col-span-7 tabular-nums m-0">₹{{ unit.investment_amount }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Employees</dt><dd class="col-span-7 tabular-nums m-0">{{ unit.number_of_employees }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Contact</dt><dd class="col-span-7 m-0">{{ unit.contact_person }}<br>{{ unit.contact_phone }}<br>{{ unit.contact_email }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">GSTIN</dt><dd class="col-span-7 mono-id m-0">{{ unit.gstin|default:"-" }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">PAN</dt><dd class="col-span-7 mono-id m-0">{{ unit.pan|default:"-" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Recent Applications</h2>
+        <a href="{% url 'approvals:catalogue' %}" class="ui-btn ui-btn-outline ui-btn-sm">Apply</a>
+      </div>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><th>Application</th><th>Approval</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td><a href="{% url 'approvals:detail' app.pk %}" class="text-primary font-medium mono-id hover:underline no-underline">{{ app.application_number }}</a></td>
+              <td>{{ app.approval_type.name }}</td>
+              <td><span class="badge-status status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+              <td class="text-muted-foreground text-xs">{{ app.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted-foreground text-xs p-5">No applications for this unit yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

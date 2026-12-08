@@ -1,0 +1,15 @@
+{% if messages %}
+<div class="flex flex-col gap-2 mb-5">
+  {% for message in messages %}
+  <div data-alert
+       role="alert"
+       class="ui-alert {% if message.tags == 'success' %}ui-alert-success{% elif message.tags == 'error' %}ui-alert-danger{% elif message.tags == 'warning' %}ui-alert-warning{% else %}ui-alert-info{% endif %}">
+    <i data-lucide="{% if message.tags == 'success' %}check-circle-2{% elif message.tags == 'error' %}alert-circle{% elif message.tags == 'warning' %}alert-triangle{% else %}info{% endif %}" class="size-4 shrink-0 mt-0.5"></i>
+    <div class="flex-1 text-sm font-medium">{{ message }}</div>
+    <button type="button" data-alert-dismiss aria-label="Dismiss alert" class="opacity-60 hover:opacity-100 p-0.5 rounded">
+      <i data-lucide="x" class="size-4"></i>
+    </button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

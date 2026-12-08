@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Industrial Portal{% endblock %}
+{% block body %}
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background">
+  <!-- Left Obsidian Showcase -->
+  <aside class="hidden lg:flex flex-col justify-between bg-zinc-950 text-zinc-50 p-10 xl:p-12 border-r border-zinc-800 relative overflow-hidden">
+    <div class="flex items-center justify-between">
+      <a href="{% url 'accounts:home' %}" class="inline-flex items-center gap-2.5 text-zinc-50 no-underline">
+        <span class="size-8 rounded-lg bg-white/10 border border-white/15 text-white font-display font-bold text-xs grid place-items-center">IP</span>
+        <span class="font-display font-semibold text-sm tracking-tight">Industrial Portal</span>
+      </a>
+      <span class="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-medium text-zinc-300">Single-Window System</span>
+    </div>
+
+    <div class="max-w-lg my-auto py-8 flex flex-col gap-6">
+      <div>
+        <h1 class="font-display text-3xl xl:text-4xl font-bold tracking-tight leading-[1.15] text-white mb-3">
+          Industrial approvals,<br>all in one ledger.
+        </h1>
+        <p class="text-sm text-zinc-400 leading-relaxed m-0">
+          Submit clearances once, track parallel departmental reviews, manage compliance renewals, and coordinate site inspections across four dedicated role workspaces.
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-zinc-800 bg-zinc-900/70 divide-y divide-zinc-800 overflow-hidden">
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="size-8 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 grid place-items-center shrink-0"><i data-lucide="factory" class="size-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-zinc-100">Industrialist</div>
+              <div class="text-[11px] text-zinc-400 truncate">Units, 4-step applications, compliance &amp; schemes</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-mono text-zinc-400 shrink-0">Portal</span>
+        </div>
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="size-8 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 grid place-items-center shrink-0"><i data-lucide="building" class="size-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-zinc-100">Department Officer</div>
+              <div class="text-[11px] text-zinc-400 truncate">Parallel review queues, remarks &amp; decisions</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-mono text-zinc-400 shrink-0">Review</span>
+        </div>
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="size-8 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 grid place-items-center shrink-0"><i data-lucide="clipboard-check" class="size-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-zinc-100">Field Inspector</div>
+              <div class="text-[11px] text-zinc-400 truncate">Site visit checklists, photo evidence &amp; reports</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-mono text-zinc-400 shrink-0">Verify</span>
+        </div>
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="size-8 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 grid place-items-center shrink-0"><i data-lucide="shield" class="size-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-zinc-100">Super Administrator</div>
+              <div class="text-[11px] text-zinc-400 truncate">Users, departments, rules, analytics &amp; audit trail</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-mono text-zinc-400 shrink-0">Control</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between text-xs text-zinc-500 pt-4 border-t border-zinc-800/80">
+      <span>Academic prototype &middot; Demo data only</span>
+      <span class="font-mono">v1.0</span>
+    </div>
+  </aside>
+
+  <!-- Right Form Surface -->
+  <main class="flex flex-col min-h-screen bg-background">
+    <div class="flex items-center justify-between px-6 py-4">
+      <a href="{% url 'accounts:home' %}" class="ui-btn ui-btn-ghost ui-btn-sm">
+        <i data-lucide="arrow-left"></i>
+        <span>Back to home</span>
+      </a>
+      <button type="button" data-theme-toggle class="ui-btn ui-btn-outline ui-btn-icon-sm" aria-label="Toggle color theme" title="Toggle theme">
+        <i data-lucide="moon" data-theme-icon="moon"></i>
+        <i data-lucide="sun" data-theme-icon="sun" class="hidden"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 flex items-center justify-center px-6 pb-10 pt-2">
+      <div class="auth-card w-full max-w-[430px]">
+        <div class="ui-card p-6 sm:p-8">
+          <div class="mb-6">
+            <div class="flex items-center gap-2 mb-4 lg:hidden">
+              <span class="size-7 rounded-lg bg-primary text-primary-foreground font-display font-bold text-xs grid place-items-center">IP</span>
+              <span class="font-display font-semibold text-sm text-foreground">Industrial Portal</span>
+            </div>
+            <h1 class="font-display text-2xl font-bold tracking-tight text-foreground m-0">Welcome back</h1>
+            <p class="text-sm text-muted-foreground mt-1 mb-0">Sign in to access your portal workspace.</p>
+          </div>
+
+          {% include "includes/messages.html" %}
+          {% if form.non_field_errors %}
+            <div class="ui-alert ui-alert-danger mb-4" role="alert">
+              <i data-lucide="alert-circle" class="size-4 shrink-0 mt-0.5"></i>
+              <div class="text-sm font-medium">{{ form.non_field_errors|join:" " }}</div>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate class="flex flex-col gap-4">
+            {% csrf_token %}
+            <div class="flex flex-col gap-1.5" {% if form.username.errors %}data-invalid{% endif %}>
+              <label class="ui-label m-0" for="id_username">Username</label>
+              {{ form.username }}
+              {% if form.username.errors %}<p class="text-xs text-destructive m-0">{{ form.username.errors|join:", " }}</p>{% endif %}
+            </div>
+
+            <div class="flex flex-col gap-1.5" {% if form.password.errors %}data-invalid{% endif %}>
+              <div class="flex items-center justify-between">
+                <label class="ui-label m-0" for="id_password">Password</label>
+                <a href="{% url 'accounts:password_reset' %}" class="text-xs font-medium text-muted-foreground hover:text-foreground no-underline transition-colors">Forgot password?</a>
+              </div>
+              <div class="relative ui-password-wrap">
+                {{ form.password }}
+                <button type="button" data-password-toggle="id_password" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
+                  <i data-lucide="eye" data-pw-icon="show" class="size-4"></i>
+                  <i data-lucide="eye-off" data-pw-icon="hide" class="size-4 hidden"></i>
+                </button>
+              </div>
+              {% if form.password.errors %}<p class="text-xs text-destructive m-0">{{ form.password.errors|join:", " }}</p>{% endif %}
+            </div>
+
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button type="submit" class="ui-btn ui-btn-primary w-full h-10 mt-1">Sign in</button>
+          </form>
+
+          <p class="text-center text-xs text-muted-foreground mt-5 mb-0">
+            New industrialist? <a href="{% url 'accounts:register' %}" class="font-medium text-foreground hover:underline no-underline">Create an account</a>
+          </p>
+
+          <div class="my-5 border-t border-border"></div>
+
+          <div class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-foreground">Quick demo fill</span>
+              <span class="text-muted-foreground">Pass: <code class="mono-id bg-muted px-1.5 py-0.5 rounded-md border border-border">Demo@12345</code></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="fillDemo('industrialist')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
+                <i data-lucide="factory" class="size-4 text-muted-foreground group-hover:text-foreground shrink-0"></i>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-foreground leading-tight">Industrialist</div>
+                  <div class="mono-id text-[11px] text-muted-foreground truncate">industrialist</div>
+                </div>
+              </button>
+              <button type="button" onclick="fillDemo('officer')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
+                <i data-lucide="building" class="size-4 text-muted-foreground group-hover:text-foreground shrink-0"></i>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-foreground leading-tight">Officer</div>
+                  <div class="mono-id text-[11px] text-muted-foreground truncate">officer</div>
+                </div>
+              </button>
+              <button type="button" onclick="fillDemo('inspector')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
+                <i data-lucide="clipboard-check" class="size-4 text-muted-foreground group-hover:text-foreground shrink-0"></i>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-foreground leading-tight">Inspector</div>
+                  <div class="mono-id text-[11px] text-muted-foreground truncate">inspector</div>
+                </div>
+              </button>
+              <button type="button" onclick="fillDemo('admin')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
+                <i data-lucide="shield" class="size-4 text-muted-foreground group-hover:text-foreground shrink-0"></i>
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-foreground leading-tight">Admin</div>
+                  <div class="mono-id text-[11px] text-muted-foreground truncate">admin</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+  function fillDemo(username) {
+    const u = document.getElementById('id_username');
+    const p = document.getElementById('id_password');
+    if (u) u.value = username;
+    if (p) p.value = 'Demo@12345';
+    u?.focus();
+    if (window.uiToast) {
+      window.uiToast({
+        title: 'Demo credentials filled',
+        description: `Ready to sign in as ${username}.`,
+        variant: 'info',
+        duration: 2400
+      });
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Edit Department | Industrial Portal{% endblock %}
+{% block topbar_title %}Edit Department{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Edit Department</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">{{ department.name }}</p>
+  </div>
+  <a href="{% url 'departments:list' %}" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">Back to Departments</a>
+</div>
+
+<div class="ui-card max-w-2xl">
+  <div class="ui-card-content">
+    <form method="post" novalidate class="flex flex-col gap-4">
+      {% csrf_token %}
+      {% for field in form %}
+        {% include "includes/form_field.html" with field=field %}
+      {% endfor %}
+      <div class="flex items-center gap-2 pt-2">
+        <button class="ui-btn ui-btn-primary" type="submit">Save Changes</button>
+        <a href="{% url 'departments:list' %}" class="ui-btn ui-btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

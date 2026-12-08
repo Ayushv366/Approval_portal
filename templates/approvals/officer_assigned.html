@@ -1,0 +1,93 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Assigned Applications | Industrial Portal{% endblock %}
+{% block topbar_title %}Assigned Applications{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Assigned Applications</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Review applications assigned to your department.</p>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <h2 class="ui-card-title">Department Queue</h2>
+    <span class="ui-badge ui-badge-secondary tabular-nums">{{ reviews|length }} item{{ reviews|length|pluralize }}</span>
+  </div>
+  <div class="ui-table-toolbar">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+      <div class="md:col-span-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Search application, applicant, or unit..."></div>
+      <div class="md:col-span-4">
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for val,label in statuses %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="md:col-span-3 flex items-center gap-2">
+        <button type="submit" class="ui-btn ui-btn-outline flex-1">Filter</button>
+        {% if q or status %}<a href="{% url 'approvals:officer_assigned' %}" class="ui-btn ui-btn-ghost ui-btn-sm">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table" data-sortable-table>
+      <thead>
+        <tr>
+          <th data-sort="text">Application</th>
+          <th data-sort="text">Applicant</th>
+          <th data-sort="text">Unit</th>
+          <th data-sort="text">Approval</th>
+          <th data-sort="text">Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reviews %}
+        <tr>
+          <td class="font-medium mono-id">{{ r.application.application_number }}</td>
+          <td>
+            <div class="flex items-center gap-2">
+              {% include "includes/avatar.html" with user=r.application.applicant size="sm" %}
+              <span>{{ r.application.applicant.get_full_name|default:r.application.applicant.username }}</span>
+            </div>
+          </td>
+          <td>{{ r.application.industrial_unit.name }}</td>
+          <td>{{ r.application.approval_type.name }}</td>
+          <td><span class="badge-status status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+          <td class="text-right">
+            <div class="ui-dropdown" data-dropdown>
+              <button type="button" data-dropdown-trigger aria-expanded="false" class="ui-btn ui-btn-ghost ui-btn-icon-sm" aria-label="Review actions">
+                <i data-lucide="more-horizontal"></i>
+              </button>
+              <div class="ui-dropdown-menu" data-dropdown-menu role="menu">
+                <button type="button"
+                        role="menuitem"
+                        class="ui-dropdown-item"
+                        data-sheet-open="portal-quick-sheet"
+                        data-sheet-title="{{ r.application.application_number|escape }}"
+                        data-sheet-subtitle="{{ r.department.name|escape }}"
+                        data-sheet-url="{% url 'approvals:officer_review' r.pk %}"
+                        data-sheet-url-label="Open Review"
+                        data-sheet-fields='[["Applicant","{{ r.application.applicant.get_full_name|default:r.application.applicant.username|escapejs }}"],["Unit","{{ r.application.industrial_unit.name|escapejs }}"],["Approval","{{ r.application.approval_type.name|escapejs }}"],["Department","{{ r.department.name|escapejs }}"],["Review Status","{{ r.get_status_display|escapejs }}"]]'>
+                  <i data-lucide="panel-right-open"></i> Quick Summary
+                </button>
+                <a href="{% url 'approvals:officer_review' r.pk %}" class="ui-dropdown-item" role="menuitem"><i data-lucide="clipboard-check"></i> Review Decision</a>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="inbox" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No assigned applications</h3>
+              <p class="text-xs text-muted-foreground m-0">Applications routed to your department will appear here.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

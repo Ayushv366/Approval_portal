@@ -1,0 +1,17 @@
+{% if field.field.widget.input_type == 'checkbox' %}
+<div class="{{ col_class|default:'' }} flex flex-col gap-1.5">
+  <div class="form-check pt-1">
+    {{ field }}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  </div>
+  {% if field.help_text %}<p class="form-text m-0">{{ field.help_text }}</p>{% endif %}
+  {% for e in field.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+</div>
+{% else %}
+<div class="{{ col_class|default:'' }} flex flex-col gap-1.5" {% if field.errors %}data-invalid{% endif %}>
+  <label class="ui-label m-0" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="form-text m-0">{{ field.help_text }}</p>{% endif %}
+  {% for e in field.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}
+</div>
+{% endif %}

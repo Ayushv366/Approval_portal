@@ -1,0 +1,33 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Submit Grievance | Industrial Portal{% endblock %}
+{% block topbar_title %}Submit Grievance{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Submit Grievance</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Describe your issue and attach supporting documents if needed.</p>
+  </div>
+  <a href="{% url 'grievances:my_grievances' %}" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">Back</a>
+</div>
+
+<div class="ui-card max-w-3xl">
+  <div class="ui-card-content">
+    <form method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-5">
+      {% csrf_token %}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}{% for e in form.category.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.priority.id_for_label }}">Priority</label>{{ form.priority }}</div>
+        <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.subject.id_for_label }}">Subject</label>{{ form.subject }}{% for e in form.subject.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.assigned_department.id_for_label }}">Assigned department</label>{{ form.assigned_department }}</div>
+        <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{% for e in form.description.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
+        <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="id_attachments">Attachments (optional)</label><input id="id_attachments" type="file" name="attachments" multiple class="form-control"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="ui-btn ui-btn-primary" type="submit">Submit Grievance</button>
+        <a href="{% url 'grievances:my_grievances' %}" class="ui-btn ui-btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

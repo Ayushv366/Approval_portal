@@ -1,0 +1,49 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Departments | Industrial Portal{% endblock %}
+{% block topbar_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="pb-5 mb-6 border-b border-border">
+  <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Departments</h1>
+  <p class="text-sm text-muted-foreground mt-1 mb-0">Manage departments used in workflow routing and reviews.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Configured Departments</h2></div>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><th>Name</th><th>Code</th><th>Status</th><th class="text-right">Action</th></tr></thead>
+          <tbody>
+            {% for d in departments %}
+            <tr>
+              <td class="font-medium">{{ d.name }}</td>
+              <td class="mono-id">{{ d.code }}</td>
+              <td>{% if d.is_active %}<span class="badge-status status-active">Active</span>{% else %}<span class="badge-status status-inactive">Inactive</span>{% endif %}</td>
+              <td class="text-right"><a href="{% url 'departments:edit' d.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Edit</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-muted-foreground text-xs p-5">No departments configured.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Add Department</h2></div>
+      <div class="ui-card-content">
+        <form method="post" novalidate class="flex flex-col gap-3.5">
+          {% csrf_token %}
+          {% for field in form %}
+            {% include "includes/form_field.html" with field=field %}
+          {% endfor %}
+          <button class="ui-btn ui-btn-primary mt-1" type="submit">Save Department</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

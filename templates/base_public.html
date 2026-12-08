@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<header class="sticky top-0 z-40 bg-card/95 backdrop-blur border-b border-border">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <a class="flex items-center gap-2.5 no-underline text-foreground" href="{% url 'accounts:home' %}">
+      <span class="size-8 rounded-md bg-primary text-primary-foreground font-display font-bold text-xs grid place-items-center">IP</span>
+      <span class="font-display font-semibold text-sm tracking-tight hidden sm:inline">Industrial Portal</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-1" aria-label="Public navigation">
+      <a class="px-3 py-1.5 rounded-md text-sm font-medium no-underline transition-colors {% if request.resolver_match.url_name == 'home' %}text-foreground bg-accent{% else %}text-muted-foreground hover:text-foreground hover:bg-accent/60{% endif %}" href="{% url 'accounts:home' %}">Home</a>
+      <a class="px-3 py-1.5 rounded-md text-sm font-medium no-underline text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors" href="{% url 'accounts:home' %}#services">Services</a>
+      <a class="px-3 py-1.5 rounded-md text-sm font-medium no-underline text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors" href="{% url 'accounts:home' %}#how-it-works">How It Works</a>
+      <a class="px-3 py-1.5 rounded-md text-sm font-medium no-underline transition-colors {% if request.resolver_match.namespace == 'schemes' %}text-foreground bg-accent{% else %}text-muted-foreground hover:text-foreground hover:bg-accent/60{% endif %}" href="{% url 'schemes:public_list' %}">Schemes</a>
+      <a class="px-3 py-1.5 rounded-md text-sm font-medium no-underline text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors" href="{% url 'accounts:home' %}#contact">Contact</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button type="button" data-theme-toggle class="ui-btn ui-btn-outline ui-btn-icon-sm" aria-label="Toggle color theme" title="Toggle theme">
+        <i data-lucide="moon" data-theme-icon="moon"></i>
+        <i data-lucide="sun" data-theme-icon="sun" class="hidden"></i>
+      </button>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard_redirect' %}" class="ui-btn ui-btn-primary ui-btn-sm">Open Dashboard</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="ui-btn ui-btn-outline ui-btn-sm">Sign In</a>
+        <a href="{% url 'accounts:register' %}" class="ui-btn ui-btn-primary ui-btn-sm">Register</a>
+      {% endif %}
+      <button type="button" data-nav-toggle="public-mobile-nav" class="md:hidden ui-btn ui-btn-outline ui-btn-icon-sm" aria-label="Toggle menu">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+  </div>
+
+  <div id="public-mobile-nav" class="hidden md:hidden border-t border-border bg-card px-4 py-3">
+    <div class="flex flex-col gap-1">
+      <a class="px-3 py-2 rounded-md text-sm font-medium no-underline text-foreground hover:bg-accent" href="{% url 'accounts:home' %}">Home</a>
+      <a class="px-3 py-2 rounded-md text-sm font-medium no-underline text-muted-foreground hover:bg-accent" href="{% url 'accounts:home' %}#services">Services</a>
+      <a class="px-3 py-2 rounded-md text-sm font-medium no-underline text-muted-foreground hover:bg-accent" href="{% url 'accounts:home' %}#how-it-works">How It Works</a>
+      <a class="px-3 py-2 rounded-md text-sm font-medium no-underline text-muted-foreground hover:bg-accent" href="{% url 'schemes:public_list' %}">Schemes</a>
+      <a class="px-3 py-2 rounded-md text-sm font-medium no-underline text-muted-foreground hover:bg-accent" href="{% url 'accounts:home' %}#contact">Contact</a>
+    </div>
+  </div>
+</header>
+
+{% block content %}{% endblock %}
+
+<footer class="bg-zinc-950 text-zinc-100 py-12 border-t border-border">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-4">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="size-8 rounded-md bg-white/10 border border-white/15 text-white font-display font-bold text-xs grid place-items-center">IP</span>
+          <span class="font-display font-semibold text-sm">Industrial Approvals Portal</span>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-300 max-w-xs m-0">A single-window digital platform for industrial approvals, compliance, inspections, and government support services.</p>
+      </div>
+      <div class="lg:col-span-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Platform</h3>
+        <ul class="flex flex-col gap-2 list-none p-0 m-0 text-xs">
+          <li><a href="{% url 'accounts:home' %}#services" class="text-zinc-300 hover:text-white no-underline">Services</a></li>
+          <li><a href="{% url 'schemes:public_list' %}" class="text-zinc-300 hover:text-white no-underline">Schemes</a></li>
+          <li><a href="{% url 'accounts:register' %}" class="text-zinc-300 hover:text-white no-underline">Register</a></li>
+        </ul>
+      </div>
+      <div class="lg:col-span-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">For Authorities</h3>
+        <ul class="flex flex-col gap-2 list-none p-0 m-0 text-xs">
+          <li><a href="{% url 'accounts:login' %}" class="text-zinc-300 hover:text-white no-underline">Officer Sign In</a></li>
+          <li><a href="{% url 'accounts:login' %}" class="text-zinc-300 hover:text-white no-underline">Inspector Sign In</a></li>
+          <li><a href="{% url 'accounts:login' %}" class="text-zinc-300 hover:text-white no-underline">Administrator</a></li>
+        </ul>
+      </div>
+      <div class="lg:col-span-3">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-3">Demo Notice</h3>
+        <p class="text-xs leading-relaxed text-zinc-300 m-0">Academic prototype. No real government submissions are made through this platform.</p>
+      </div>
+    </div>
+    <div class="mt-8 pt-6 border-t border-zinc-800 flex flex-col sm:flex-row justify-between gap-2 text-xs text-zinc-400">
+      <span>&copy; {% now "Y" %} Industrial Approvals Portal. Academic prototype.</span>
+      <span>Single-Window Clearance &amp; Compliance System</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
