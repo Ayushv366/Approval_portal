@@ -36,8 +36,7 @@ def detail(request, pk):
                 else:
                     item, compliant = line, True
                 checklist.append({'item': item, 'compliant': compliant})
-            if checklist:
-                obj.checklist = checklist
+            obj.checklist = checklist
             if obj.status == Inspection.Status.COMPLETED and not obj.completed_date:
                 obj.completed_date = timezone.now().date()
             obj.save()
